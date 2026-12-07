@@ -26,18 +26,38 @@ from .core import sign_weights
 
 @dataclass
 class Acquisition:
+    """Acquisition geometry. Defaults: Open-NSI MBTrace (RF, L22-14vX, 9 angles +-4 deg).
+
+    For IQ data in zea format (Open-H-RF) set iq=True and give the zea transmit
+    description (t0_delays, tx_apodizations, initial_times, t_peak): transmit
+    delays are then computed as in zea (first arrival over the firing elements),
+    the IQ samples are up-sampled axially by ``upsample`` and phase-rotated with
+    ``demod_frequency``.
+    """
     fc: float = 15.625e6          # centre frequency [Hz]
-    fs: float = 62.5e6            # sampling frequency [Hz]
+    fs: float = 62.5e6            # sampling frequency [Hz] (complex rate for IQ data)
     c0: float = 1481.0            # speed of sound [m/s]
     pitch: float = 0.1e-3         # element pitch [m]
     n_elements: int = 128
     f_number: float = 1.0
     rx_start_s: float = 0.0
     angles_deg: np.ndarray = field(default_factory=lambda: np.linspace(-4.0, 4.0, 9))
+    element_positions: np.ndarray | None = None   # element x [m]; default: centred uniform pitch
+    iq: bool = False
+    demod_frequency: float | None = None
+    t0_delays: np.ndarray | None = None           # (n_tx, n_el) element fire times [s]
+    tx_apodizations: np.ndarray | None = None     # (n_tx, n_el)
+    initial_times: np.ndarray | None = None       # (n_tx,) [s]
+    t_peak: float = 0.0                           # transmit waveform peak time [s]
+    upsample: int = 1                             # axial up-sampling of IQ data
+    q_delay_s: float = 0.0                        # Q sampled this much after I (Verasonics BS modes)
+    conj_iq: bool = False
 
 
 def element_x(acq: Acquisition) -> np.ndarray:
     """Element x positions, centred (identical to mach.io.must.linear_probe_positions)."""
+    if acq.element_positions is not None:
+        return np.asarray(acq.element_positions, dtype=np.float32)
     x = np.arange(acq.n_elements) * acq.pitch
     return (x - x.mean()).astype(np.float32)
 
@@ -74,6 +94,37 @@ def receive_aperture(x_pix, z_pix, acq: Acquisition):
     mid = lo0 + half
     sign = (2.0 * (el >= mid[:, None]) - 1.0).astype(np.float32)
     return aperture_ok, sign
+
+
+class IQPrep:
+    """IQ frames: optional Q-delay correction and conjugation, then FFT up-sampling along depth.
+
+    The time of sample m after up-sampling by U is m / (U fs), as before.
+    """
+
+    def __init__(self, n_samples: int, acq: Acquisition, xp):
+        self.xp, self.n, self.U, self.conj = xp, n_samples, max(1, int(acq.upsample)), bool(acq.conj_iq)
+        self.qshift = None
+        if acq.q_delay_s:
+            f = np.fft.fftfreq(n_samples, 1.0 / acq.fs)
+            self.qshift = xp.asarray(np.exp(-2j * np.pi * f * acq.q_delay_s).astype(np.complex64))[:, None, None]
+
+    def __call__(self, frame):
+        xp = self.xp
+        x = xp.asarray(frame).astype(xp.complex64)
+        if self.qshift is not None:   # Q[k] = q(kT + d): bring it back to kT
+            q = xp.fft.ifft(xp.fft.fft(x.imag, axis=0) * self.qshift, axis=0).real
+            x = (x.real + 1j * q).astype(xp.complex64)
+        if self.conj:
+            x = xp.conj(x)
+        if self.U > 1:
+            n, h = self.n, (self.n + 1) // 2
+            X = xp.fft.fft(x, axis=0)
+            Y = xp.zeros((n * self.U,) + x.shape[1:], dtype=xp.complex64)
+            Y[:h] = X[:h]
+            Y[n * self.U - (n - h):] = X[h:]
+            x = (xp.fft.ifft(Y, axis=0) * self.U).astype(xp.complex64)
+        return x
 
 
 class Demodulator:
@@ -150,8 +201,18 @@ def beamform_voxels(rf, x_pix, z_pix, acq: Acquisition, xp=np, block_voxels: int
     angles_rad = np.deg2rad(np.asarray(acq.angles_deg, dtype=float))
     w_ang = sign_weights(acq.angles_deg)
     xe = element_x(acq)
-    wc = 2.0 * np.pi * acq.fc
-    demod = Demodulator(n_s, acq, xp)
+    if acq.iq:
+        prep = IQPrep(n_s, acq, xp)
+        fs_eff, n_s = acq.fs * prep.U, n_s * prep.U
+        wc = 2.0 * np.pi * (acq.demod_frequency or acq.fc)
+    else:
+        prep = Demodulator(n_s, acq, xp)
+        fs_eff, wc = acq.fs, 2.0 * np.pi * acq.fc
+    zea_tx = acq.t0_delays is not None
+    if zea_tx:
+        t0 = np.asarray(acq.t0_delays, dtype=np.float32)
+        apod = (np.ones_like(t0) if acq.tx_apodizations is None else np.asarray(acq.tx_apodizations)) > 0
+        t_init = np.zeros(n_a) if acq.initial_times is None else np.asarray(acq.initial_times, dtype=float)
     col = xp.arange(n_e, dtype=xp.int32)[None, :]
 
     out = {k: np.zeros((n_vox, n_t), dtype=np.complex64) for k in ("U", "Z_ang", "Z_rx", "B0")}
@@ -164,8 +225,14 @@ def beamform_voxels(rf, x_pix, z_pix, acq: Acquisition, xp=np, block_voxels: int
         d_rx = xp.asarray((np.hypot(xb[:, None] - xe[None, :], zb[:, None]) / acq.c0).astype(np.float32))
         tables = []
         for k, ang in enumerate(angles_rad):
-            tau = xp.asarray(plane_tx_delay(xb, zb, ang, acq))[:, None] + d_rx
-            idx = (tau - acq.rx_start_s) * acq.fs
+            if zea_tx:   # zea: first arrival over the firing elements, minus initial time, plus t_peak
+                act = np.flatnonzero(apod[k])
+                tx = (d_rx[:, xp.asarray(act)] + xp.asarray(t0[k, act])[None, :]).min(axis=1)
+                tx = tx + np.float32(acq.t_peak - t_init[k])
+            else:
+                tx = xp.asarray(plane_tx_delay(xb, zb, ang, acq))
+            tau = tx[:, None] + d_rx
+            idx = (tau - acq.rx_start_s) * fs_eff
             idx_f = xp.floor(idx)
             frac = (idx - idx_f).astype(xp.float32)
             mask = (ap_ok & (idx >= 0) & (idx <= n_s - 2)).astype(xp.float32)
@@ -177,7 +244,7 @@ def beamform_voxels(rf, x_pix, z_pix, acq: Acquisition, xp=np, block_voxels: int
         Zr = xp.zeros_like(U)
         B0 = xp.zeros_like(U)
         for t in range(n_t):
-            iq = demod(rf[:, :, :, t])
+            iq = prep(rf[:, :, :, t])
             for k in range(n_a):
                 idx_i, frac, phase = tables[k]
                 s = iq[:, :, k]

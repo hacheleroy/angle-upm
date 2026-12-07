@@ -46,7 +46,7 @@ def get_xp(*arrays):
     return np
 
 
-def sign_weights(angles_deg, atol_deg: float = 1e-6) -> np.ndarray:
+def sign_weights(angles_deg, atol_deg: float = 1e-3) -> np.ndarray:
     """Zero-sum angular weights sign(theta); broadside gets 0.
 
     Raises if the angle set is not symmetric (pairs +theta/-theta).

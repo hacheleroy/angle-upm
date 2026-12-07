@@ -73,3 +73,50 @@ def make_rf(acq: Acquisition, n_frames: int, frame_rate: float, targets, n_tissu
         frame += noise * rng.standard_normal(frame.shape)
         rf[:, :, :, f] = frame.astype(np.float32)
     return rf, np.asarray(traj)
+
+
+def rf_to_zea_subset(rf, acq: Acquisition, path, frame_rate: float = 1000.0, decim: int = 4,
+                     q_skew: bool = True, source: str = "synthetic/ulmshare-like"):
+    """Write synthetic RF (samples, elements, angles, frames) as a Verasonics-like IQ zea subset.
+
+    Baseband b = analytic(RF) exp(-i w t), low-passed to the IQ band and decimated by ``decim``
+    (decim = 4 with fs = 4 fc gives BS100BW-like IQ at fs = fc). With q_skew, Q is taken a
+    quarter period after I, as in Verasonics BS modes (one sample at 4 fc). Transmit
+    description in zea form: t0_delays (first element fires at 0), initial_times 0, t_peak 0.
+    """
+    import h5py
+    import json
+
+    from .beamform import Demodulator
+
+    n_s, n_el, n_a, n_t = rf.shape
+    dem = Demodulator(n_s, acq, np)
+    fs_iq = acq.fs / decim
+    f = np.fft.fftfreq(n_s, 1.0 / acq.fs)
+    keep = (np.abs(f) < fs_iq / 2)[:, None, None]
+    n_ax = n_s // decim
+    raw = np.zeros((n_t, n_a, n_ax, n_el, 2), np.float32)
+    for t in range(n_t):
+        b = np.fft.ifft(np.fft.fft(dem(rf[:, :, :, t]), axis=0) * keep, axis=0)   # (n_s, el, a)
+        i_part = b[0:n_ax * decim:decim].real
+        q_part = b[(1 if q_skew else 0):n_ax * decim:decim][:n_ax].imag
+        raw[t, :, :, :, 0] = np.transpose(i_part, (2, 0, 1))
+        raw[t, :, :, :, 1] = np.transpose(q_part, (2, 0, 1))
+    xe = element_x(acq).astype(float)
+    ang = np.deg2rad(np.asarray(acq.angles_deg, float))
+    t0 = np.outer(np.sin(ang), xe) / acq.c0
+    t0 -= t0.min(axis=1, keepdims=True)
+    with h5py.File(path, "w") as g:
+        g.create_dataset("raw_data", data=raw, chunks=(1,) + raw.shape[1:])
+        s = g.create_group("scan")
+        for k, v in dict(sampling_frequency=fs_iq, center_frequency=acq.fc, demodulation_frequency=acq.fc,
+                         sound_speed=acq.c0, polar_angles=ang, t0_delays=t0, initial_times=np.zeros(n_a),
+                         tx_apodizations=np.ones((n_a, n_el)), t_peak=np.zeros(n_a),
+                         focus_distances=np.zeros(n_a), transmit_origins=np.zeros((n_a, 3))).items():
+            s.create_dataset(k, data=np.asarray(v, np.float32))
+        p = g.create_group("probe")
+        p.create_dataset("probe_geometry", data=np.c_[xe, np.zeros(n_el), np.zeros(n_el)].astype(np.float32))
+        g.attrs["source"] = source
+        g.attrs["first_frame"] = 0
+        g.attrs["custom"] = json.dumps({"frame_rate_hz": str(frame_rate)})
+    return path

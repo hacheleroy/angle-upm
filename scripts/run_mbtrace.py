@@ -60,6 +60,7 @@ from angle_upm.analysis import (detection_metrics, peak_widths_db, to_db,  # noq
                                 track_offsets, vessel_widths)
 from angle_upm.beamform import (Acquisition, beamform_fields, beamform_voxels,  # noqa: E402
                                 grid_voxels, lever_arms)
+from angle_upm.zea_io import is_zea_subset, load_zea_subset  # noqa: E402
 from angle_upm.core import (lr_correlation, phase_balance, sign_weights, svd_temporal_projector,  # noqa: E402
                             upm_phase_sums, upm_rs_convention)
 
@@ -70,6 +71,9 @@ PRESETS = {
     # small grid for the synthetic smoke test
     "synthetic": dict(x_range_mm=(-2.0, 2.0), z_range_mm=(9.0, 13.0), nx_paper=40, nz=41,
                       cross_depth_mm=11.0, svd_low=1, svd_high=10_000),
+    # Open-H-RF subsets: lateral range from the probe aperture, grid from --paper-dx-um (set in main)
+    "zea": dict(x_range_mm=None, z_range_mm=(1.0, 12.0), nx_paper=None, nz=None,
+                cross_depth_mm=None, svd_low=None, svd_high=10_000),
 }
 FLOW_DB, BACKGROUND_DB = -20.0, -35.0
 # P_UPM as defined in Kou et al. (arXiv Methods) is positive for flow AWAY from the probe
@@ -83,12 +87,22 @@ def parse_args():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--rf", required=True, type=Path, help="MBTrace.mat / MBTrace.npy / synthetic .npy")
     p.add_argument("--out", type=Path, default=Path("results/mbtrace"))
-    p.add_argument("--preset", choices=sorted(PRESETS), default="mbtrace")
+    p.add_argument("--preset", choices=["auto"] + sorted(PRESETS), default="auto",
+                   help="grid preset; auto = mbtrace for .mat/.npy, zea for Open-H-RF subsets")
+    p.add_argument("--x-range-mm", type=float, nargs=2, default=None, help="override the lateral range")
+    p.add_argument("--z-range-mm", type=float, nargs=2, default=None, help="override the depth range")
+    p.add_argument("--paper-dx-um", type=float, default=100.0, help="paper-grid spacing when ranges are set")
+    p.add_argument("--f-number", type=float, default=1.0)
+    p.add_argument("--iq-conj", choices=("auto", "yes", "no"), default="auto",
+                   help="IQ data: conjugate the samples (auto: pick the convention that focuses)")
+    p.add_argument("--q-delay", choices=("auto", "on", "off"), default="auto",
+                   help="IQ data: correct the quarter-period I/Q sampling offset (auto: ULMShare files)")
     p.add_argument("--c-values", default="0.02,0.05,0.1,0.2,0.32",
                    help="DC offsets evaluated in both domains (angle also gets the matched values)")
     p.add_argument("--no-matched", action="store_true", help="do not add the matched angle-domain c values")
     p.add_argument("--c-display", type=float, default=0.1)
-    p.add_argument("--frame-rate", type=float, default=1000.0, help="compounded frame rate [Hz]")
+    p.add_argument("--frame-rate", type=float, default=None,
+                   help="compounded frame rate [Hz] (default: from the file, else 1000)")
     p.add_argument("--no-calibration", action="store_true", help="skip the left/right phase calibration")
     p.add_argument("--cal-sigma-mm", type=float, default=1.0, help="Gaussian window of the calibration [mm]")
     p.add_argument("--cross-depth-mm", type=float, default=None,
@@ -98,6 +112,11 @@ def parse_args():
     p.add_argument("--svd-low", type=int, default=None)
     p.add_argument("--svd-high", type=int, default=None)
     p.add_argument("--max-frames", type=int, default=None)
+    p.add_argument("--block-frames", type=int, default=None,
+                   help="process frames in blocks of this size (acquisition buffers), each with its own "
+                        "SVD filter; UPM, power and Kasai sums are added over blocks (default: one block)")
+    p.add_argument("--angles", default=None,
+                   help="keep only transmits with these |angles| in degrees, e.g. '0,11' (symmetric pairs)")
     p.add_argument("--block-voxels", type=int, default=32768, help="voxels per GPU beamforming block")
     p.add_argument("--chunk-voxels", type=int, default=65536, help="voxels beamformed and reduced at once")
     p.add_argument("--rf-on-gpu", choices=("auto", "yes", "no"), default="auto",
@@ -152,14 +171,15 @@ def rf_to_device(rf, n_t, xp, mode):
     """Copy the first n_t RF frames to the GPU as float32 when they fit (avoids one host copy per block)."""
     if xp is np or mode == "no":
         return rf, False
-    need = int(np.prod(rf.shape[:3])) * n_t * 4
+    dt = np.complex64 if np.iscomplexobj(rf) else np.float32
+    need = int(np.prod(rf.shape[:3])) * n_t * np.dtype(dt).itemsize
     free, _ = xp.cuda.runtime.memGetInfo()
     if mode == "auto" and need > 0.4 * free:
         print(f"RF kept in host memory ({need / 2**30:.1f} GB > 40% of free GPU memory)")
         return rf, False
-    dev = xp.empty(tuple(rf.shape[:3]) + (n_t,), dtype=xp.float32)
+    dev = xp.empty(tuple(rf.shape[:3]) + (n_t,), dtype=dt)
     for t in range(n_t):
-        dev[..., t] = xp.asarray(np.asarray(rf[..., t], dtype=np.float32))
+        dev[..., t] = xp.asarray(np.asarray(rf[..., t], dtype=dt))
     print(f"RF copied to the GPU ({need / 2**30:.1f} GB)")
     return dev, True
 
@@ -195,7 +215,7 @@ def filtered_products(fields, P, keys, xp, chunk, c_rs=None, cal=None):
     voxel) giving the right-minus-left phase to remove for the 'angcal' / 'rxcal' domains.
     """
     n_vox = fields["U"].shape[0]
-    out = {"pd": np.zeros(n_vox), "phase": np.zeros(n_vox)}
+    out = {"pd": np.zeros(n_vox), "r1": np.zeros(n_vox, complex)}
     for dom, c in keys:
         out[f"upm_{dom}_{c:g}"] = np.zeros(n_vox)
     if c_rs is not None:
@@ -213,7 +233,7 @@ def filtered_products(fields, P, keys, xp, chunk, c_rs=None, cal=None):
             Uk["rxcal"], Z["rxcal"] = phase_balance(U, Z["rx"], None, xp.asarray(cal["rx"][a:b]))
         r1 = (U[:, 1:] * xp.conj(U[:, :-1])).sum(1)
         out["pd"][a:b] = to_np((xp.abs(U) ** 2).sum(1))
-        out["phase"][a:b] = to_np(xp.angle(r1))
+        out["r1"][a:b] = to_np(r1)
         for dom, c in keys:
             out[f"upm_{dom}_{c:g}"][a:b] = to_np(upm_phase_sums(Uk[dom], Z[dom], c)["UPM"])
         if c_rs is not None:  # Research Square ordering, for comparison
@@ -222,26 +242,49 @@ def filtered_products(fields, P, keys, xp, chunk, c_rs=None, cal=None):
     return out
 
 
-def stream_products(rf, x, z, acq, xp, P, keys, n_t, args, c_rs, name, cal_at=None):
-    """Beamform a grid chunk by chunk and keep only the reduced maps.
+def make_blocks(n_frames, block):
+    """Consecutive frame blocks (acquisition buffers); a short tail block is dropped."""
+    if not block or block >= n_frames:
+        return [(0, n_frames)]
+    bl = [(a, min(a + block, n_frames)) for a in range(0, n_frames, block)]
+    if len(bl) > 1 and bl[-1][1] - bl[-1][0] < max(8, block // 2):
+        bl = bl[:-1]
+    return bl
 
-    cal_at: optional dict {"ang": f, "rx": f}, f(x, z) -> calibration phasors.
+
+def accumulate(dst, src, sl=slice(None)):
+    for k, v in src.items():
+        dst[k][sl] += v
+
+
+def finalize(res):
+    """Sums over blocks -> maps: Kasai phase from the summed lag-one autocorrelation."""
+    out = {k: v for k, v in res.items() if k != "r1"}
+    out["phase"] = np.angle(res["r1"])
+    return out
+
+
+def stream_products(rf, x, z, acq, xp, Ps, blocks, keys, args, c_rs, name, cal_at=None):
+    """Beamform a grid chunk by chunk (and block by block) and keep only the summed maps.
+
+    Ps: one temporal projector per frame block. cal_at: optional dict {"ang": f},
+    f(x, z) -> calibration phasors.
     """
     x_pix, z_pix = grid_voxels(x, z)
     n_vox = x_pix.size
     out, ts = None, time.perf_counter()
     for a in range(0, n_vox, args.chunk_voxels):
         b = min(n_vox, a + args.chunk_voxels)
-        f = beamform_voxels(rf, x_pix[a:b], z_pix[a:b], acq, xp=xp, block_voxels=args.block_voxels,
-                            max_frames=n_t, verbose=False)
         cal = None if cal_at is None else {d: fn(x_pix[a:b], z_pix[a:b]) for d, fn in cal_at.items()}
-        r = filtered_products(f, P, keys, xp, args.chunk_voxels, c_rs=c_rs, cal=cal)
-        if out is None:
-            out = {k: np.zeros(n_vox) for k in r}
-        for k, v in r.items():
-            out[k][a:b] = v
+        for (f0, f1), P in zip(blocks, Ps):
+            f = beamform_voxels(rf[..., f0:f1], x_pix[a:b], z_pix[a:b], acq, xp=xp,
+                                block_voxels=args.block_voxels, verbose=False)
+            r = filtered_products(f, P, keys, xp, args.chunk_voxels, c_rs=c_rs, cal=cal)
+            if out is None:
+                out = {k: np.zeros(n_vox, dtype=v.dtype) for k, v in r.items()}
+            accumulate(out, r, slice(a, b))
         print(f"  {name}: voxels {b}/{n_vox}  ({time.perf_counter() - ts:.1f} s)", flush=True)
-    return out
+    return finalize(out)
 
 
 def choose_depth(pd, gx, gz, z_lim_mm=(2.0, 16.0)):
@@ -253,30 +296,95 @@ def choose_depth(pd, gx, gz, z_lim_mm=(2.0, 16.0)):
     return int(np.argmax(counts))
 
 
+def select_angles(rf, acq, spec, n_frames):
+    """Keep the transmits whose |angle| is in spec ('0,2.8,11', degrees, +-0.15 deg); firing order kept."""
+    keep = [float(v) for v in spec.split(",") if v.strip()]
+    ang = np.asarray(acq.angles_deg, dtype=float)
+    idx = [k for k, a in enumerate(ang) if any(abs(abs(a) - v) < 0.15 for v in keep)]
+    if not idx:
+        raise ValueError(f"No transmit matches --angles {spec}; available {ang.tolist()}")
+    rf = np.ascontiguousarray(np.asarray(rf[..., :n_frames])[:, :, idx, :])
+    acq.angles_deg = ang[idx]
+    for name in ("t0_delays", "tx_apodizations", "initial_times"):
+        v = getattr(acq, name)
+        if v is not None:
+            setattr(acq, name, np.asarray(v)[idx])
+    sign_weights(acq.angles_deg)   # raises if the subset is not made of symmetric pairs
+    return rf, acq
+
+
+def focus_energy(rf, acq, xp, gx, gz, n_frames=4):
+    """Mean |U|^2 of a few uncompounded-clutter frames on a coarse grid (focusing check)."""
+    f = beamform_fields(rf, gx, gz, acq, xp=xp, block_voxels=65536, max_frames=n_frames, verbose=False)
+    return float(np.mean(np.abs(f["U"]) ** 2))
+
+
 def main():
     args = parse_args()
-    cfg = dict(PRESETS[args.preset])
-    svd_low = args.svd_low if args.svd_low is not None else cfg["svd_low"]
-    svd_high = args.svd_high if args.svd_high is not None else cfg["svd_high"]
     cs = [float(v) for v in args.c_values.split(",") if v.strip()]
     grids_wanted = [g.strip() for g in args.grids.split(",")]
     args.out.mkdir(parents=True, exist_ok=True)
     xp, backend = get_backend(args.cpu, args.device)
-    acq = Acquisition()
     t0 = time.perf_counter()
 
-    rf = load_rf(args.rf)
+    meta = {}
+    if is_zea_subset(args.rf):
+        rf, acq, meta = load_zea_subset(args.rf, args.max_frames, q_delay=args.q_delay, f_number=args.f_number)
+        preset = "zea" if args.preset == "auto" else args.preset
+        print(f"Open-H-RF subset {meta['source']} (first frame {meta['first_frame']}): "
+              f"{'IQ' if acq.iq else 'RF'}, fc {acq.fc / 1e6:.3f} MHz, fs {acq.fs / 1e6:.3f} MHz, "
+              f"up-sampling x{acq.upsample}, Q-delay correction {'on' if acq.q_delay_s else 'off'}, "
+              f"angles (firing order) {np.round(acq.angles_deg, 2).tolist()}")
+    else:
+        rf, acq = load_rf(args.rf), Acquisition(f_number=args.f_number)
+        preset = "mbtrace" if args.preset == "auto" else args.preset
+    cfg = dict(PRESETS[preset])
     n_frames = rf.shape[3] if args.max_frames is None else min(rf.shape[3], args.max_frames)
+    if preset == "zea":
+        half = np.floor(2 * (meta["aperture_mm"] / 2 - 0.5)) / 2
+        cfg["x_range_mm"] = (-half, half)
+        d0, d1 = meta["depth_range_mm"]
+        cfg["z_range_mm"] = (round(d0 + 0.3, 1), round(min(d1, d0 + 9.3), 1))
+        cfg["svd_low"] = max(5, int(round(0.025 * n_frames)))
+    if args.x_range_mm:
+        cfg["x_range_mm"] = tuple(args.x_range_mm)
+    if args.z_range_mm:
+        cfg["z_range_mm"] = tuple(args.z_range_mm)
+    if preset == "zea" or args.x_range_mm or args.z_range_mm:
+        dx = args.paper_dx_um * 1e-3
+        cfg["nx_paper"] = int(round((cfg["x_range_mm"][1] - cfg["x_range_mm"][0]) / dx)) + 1
+        cfg["nz"] = int(round((cfg["z_range_mm"][1] - cfg["z_range_mm"][0]) / dx)) + 1
+    svd_low = args.svd_low if args.svd_low is not None else cfg["svd_low"]
+    svd_high = args.svd_high if args.svd_high is not None else cfg["svd_high"]
+    frame_rate = args.frame_rate or meta.get("frame_rate_hz") or 1000.0
+    args.frame_rate = frame_rate
+    if args.angles:
+        rf, acq = select_angles(rf, acq, args.angles, n_frames)
+        print(f"Angle subset {args.angles}: transmits {np.round(acq.angles_deg, 2).tolist()}")
     rf_shape = list(map(int, rf.shape))
-    print(f"RF shape {rf.shape}; using {n_frames} frames; backend {backend}")
+    print(f"Data shape {rf.shape}; using {n_frames} frames at {frame_rate:g} Hz; backend {backend}")
     rf, on_gpu = rf_to_device(rf, n_frames, xp, args.rf_on_gpu)
 
     x0, x1 = (v * 1e-3 for v in cfg["x_range_mm"])
     z = np.linspace(cfg["z_range_mm"][0] * 1e-3, cfg["z_range_mm"][1] * 1e-3, cfg["nz"])
     gx_paper = np.linspace(x0, x1, cfg["nx_paper"])
+    z_lim_mm = (float(z[0] * 1e3 + 0.1 * (z[-1] - z[0]) * 1e3), float(z[-1] * 1e3 - 0.1 * (z[-1] - z[0]) * 1e3))
+
+    if acq.iq and args.iq_conj != "auto":
+        acq.conj_iq = args.iq_conj == "yes"
+    elif acq.iq:   # pick the IQ sign convention that focuses (coherent sum energy)
+        gxc, gzc = np.linspace(x0, x1, 40), np.linspace(z[0], z[-1], 40)
+        acq.conj_iq = False
+        e_plain = focus_energy(rf, acq, xp, gxc, gzc)
+        acq.conj_iq = True
+        e_conj = focus_energy(rf, acq, xp, gxc, gzc)
+        acq.conj_iq = e_conj > e_plain
+        meta["focus_energy_ratio_conj_over_plain"] = e_conj / e_plain
+        print(f"IQ convention: {'conjugated' if acq.conj_iq else 'as stored'} "
+              f"(coherent energy conj/plain = {e_conj / e_plain:.3f})")
 
     # gate-width matching between domains
-    z_mid = float(np.clip(10e-3, z[0], z[-1]))
+    z_mid = float(0.5 * (z[0] + z[-1]))
     sig_th, sig_rx = lever_arms(acq, z_mid)
     ratio = sig_th / sig_rx
     cs_rx = sorted(set(cs + [args.c_display]))
@@ -291,29 +399,32 @@ def main():
     slope = {"ang": k0 * (s_ang[w_ang > 0].mean() - s_ang[w_ang < 0].mean()), "rx": -2 * k0 * sig_rx}
     print(f"sigma_theta = {sig_th:.4f}, sigma_rx = {sig_rx:.4f}: angle c matching receive c = c x {ratio:.3f}")
 
-    # paper grid: clutter filter design + maps
+    # paper grid: clutter filter design (one SVD projector per frame block) + maps
     timings = {}
-    print(f"Beamforming grid 'paper': {len(gx_paper)} x {len(z)} voxels")
+    blocks = make_blocks(n_frames, args.block_frames)
+    print(f"Beamforming grid 'paper': {len(gx_paper)} x {len(z)} voxels, {len(blocks)} frame block(s) "
+          f"{blocks[0][1] - blocks[0][0]} frames each")
     ts = time.perf_counter()
-    fields_paper = beamform_fields(rf, gx_paper, z, acq, xp=xp, block_voxels=args.block_voxels,
-                                   max_frames=n_frames)
+    fields_b, Ps = [], []
+    for f0, f1 in blocks:
+        fb = beamform_fields(rf[..., f0:f1], gx_paper, z, acq, xp=xp, block_voxels=args.block_voxels)
+        Ps.append(svd_temporal_projector(xp.asarray(fb["U"]), svd_low, min(svd_high, f1 - f0)))
+        fields_b.append(fb)
     timings["beamform_paper_s"] = time.perf_counter() - ts
-    ts = time.perf_counter()
-    high = min(svd_high, n_frames)
-    P = svd_temporal_projector(xp.asarray(fields_paper["U"]), svd_low, high)
-    timings["svd_s"] = time.perf_counter() - ts
+    high = min(svd_high, blocks[0][1] - blocks[0][0])
     # left/right phase calibration from the clutter-filtered paper-grid fields
     cal_maps, cal_at, cal_paper = {}, None, None
     if calibrate:
         ts = time.perf_counter()
         nxp, nzp = len(gx_paper), len(z)
         lr = {"ang": np.zeros(nxp * nzp, complex), "rx": np.zeros(nxp * nzp, complex)}
-        for a in range(0, nxp * nzp, args.chunk_voxels):
-            b = min(nxp * nzp, a + args.chunk_voxels)
-            U = xp.asarray(fields_paper["U"][a:b]) @ P
-            lr["ang"][a:b] = to_np(lr_correlation(U, xp.asarray(fields_paper["Z_ang"][a:b]) @ P,
-                                                  xp.asarray(fields_paper["B0"][a:b]) @ P))
-            lr["rx"][a:b] = to_np(lr_correlation(U, xp.asarray(fields_paper["Z_rx"][a:b]) @ P, None))
+        for fb, P in zip(fields_b, Ps):
+            for a in range(0, nxp * nzp, args.chunk_voxels):
+                b = min(nxp * nzp, a + args.chunk_voxels)
+                U = xp.asarray(fb["U"][a:b]) @ P
+                lr["ang"][a:b] += to_np(lr_correlation(U, xp.asarray(fb["Z_ang"][a:b]) @ P,
+                                                       xp.asarray(fb["B0"][a:b]) @ P))
+                lr["rx"][a:b] += to_np(lr_correlation(U, xp.asarray(fb["Z_rx"][a:b]) @ P, None))
         # both estimates are reported; only the angle one is applied ('angcal'): in synthetic
         # tests the receive estimate is biased by tens of um (half-aperture PSFs are wide and
         # the F-number aperture jumps with the voxel position), the angle one by ~5 um
@@ -323,14 +434,19 @@ def main():
         cal_at = {"ang": complex_interpolator(cal_maps["ang"], gx_paper, z)}
         timings["calibration_s"] = time.perf_counter() - ts
     ts = time.perf_counter()
-    results = {"paper": filtered_products(fields_paper, P, keys, xp, args.chunk_voxels, c_rs=args.c_display,
-                                          cal=cal_paper)}
+    acc = None
+    for fb, P in zip(fields_b, Ps):
+        r = filtered_products(fb, P, keys, xp, args.chunk_voxels, c_rs=args.c_display, cal=cal_paper)
+        if acc is None:
+            acc = {k: np.zeros_like(v) for k, v in r.items()}
+        accumulate(acc, r)
+    results = {"paper": finalize(acc)}
     timings["products_paper_s"] = time.perf_counter() - ts
-    del fields_paper
+    del fields_b
 
     depth_mm = args.cross_depth_mm if args.cross_depth_mm is not None else cfg["cross_depth_mm"]
     if depth_mm is None:
-        iz = choose_depth(results["paper"]["pd"], gx_paper, z)
+        iz = choose_depth(results["paper"]["pd"], gx_paper, z, z_lim_mm)
         depth_choice = "auto (paper-grid row with most flow pixels)"
     else:
         iz = int(np.argmin(np.abs(z * 1e3 - depth_mm)))
@@ -344,19 +460,24 @@ def main():
         gx, gz = grids[name]
         print(f"Beamforming grid '{name}': {len(gx)} x {len(gz)} voxels")
         ts = time.perf_counter()
-        results[name] = stream_products(rf, gx, gz, acq, xp, P, keys, n_frames, args, args.c_display, name,
+        results[name] = stream_products(rf, gx, gz, acq, xp, Ps, blocks, keys, args, args.c_display, name,
                                         cal_at=cal_at)
         timings[f"{name}_s"] = time.perf_counter() - ts
 
     # ---------------- metrics ----------------
-    n_pairs = n_frames - 1
+    n_pairs = sum(f1 - f0 - 1 for f0, f1 in blocks)
     summary = {"rf_shape": rf_shape, "frames_used": int(n_frames), "backend": backend,
-               "rf_on_gpu": on_gpu, "preset": args.preset, "svd": [svd_low, high],
+               "rf_on_gpu": on_gpu, "svd": [svd_low, high], "frame_blocks": [list(b) for b in blocks],
+               "angle_subset": args.angles,
                "c_values_receive": cs_rx, "c_values_angle": cs_ang,
                "sigma_theta": sig_th, "sigma_rx": sig_rx, "angle_c_per_receive_c": ratio,
                "calibration": {"enabled": calibrate, "sigma_mm": args.cal_sigma_mm,
                                "slope_rad_per_mm": {d: float(v) * 1e-3 for d, v in slope.items()}},
                "frame_rate_hz": args.frame_rate, "c_display": args.c_display,
+               "sound_speed": acq.c0, "center_frequency": acq.fc, "f_number": acq.f_number,
+               "angles_deg_firing_order": np.asarray(acq.angles_deg, float).round(4).tolist(),
+               "data": {**meta, "iq_conjugated": bool(acq.conj_iq)} if meta else {"source": str(args.rf)},
+               "preset": preset, "x_range_mm": list(cfg["x_range_mm"]), "z_range_mm": list(cfg["z_range_mm"]),
                "cross_section_depth_mm": float(z[iz] * 1e3),
                "cross_section_depth_choice": depth_choice,
                "flow_mask": f"PD > {FLOW_DB:g} dB", "background_mask": f"PD < {BACKGROUND_DB:g} dB",
@@ -436,7 +557,7 @@ def main():
     sel_keys = {f"{d}_{c:g}": R[f"upm_{d}_{c:g}"].reshape(shape_m)
                 for d, c in keys if c in (c_hi, args.c_display, round(c_hi * ratio, 4))}
     rows, offs = track_offsets(gx_m * 1e3, gz_m * 1e3, pd_db.reshape(shape_m), R["phase"].reshape(shape_m),
-                               sel_keys)
+                               sel_keys, z_lim_mm=z_lim_mm)
     edges = np.arange(np.floor(gx_m[0] * 1e3 / 2) * 2, gx_m[-1] * 1e3 + 2, 2.0)
     bands = []
     for lo, hi in zip(edges[:-1], edges[1:]):
@@ -521,7 +642,8 @@ def make_figures(args, grids, results, summary, cs_rx, ratio, n_pairs, null_shif
     ext = [gx[0] * 1e3, gx[-1] * 1e3, gz[-1] * 1e3, gz[0] * 1e3]
     shape = (len(gx), len(gz))
     pd_db = to_db(np.sqrt(R["pd"])).reshape(shape).T
-    vel = (1481.0 * args.frame_rate * R["phase"] / (4 * np.pi * 15.625e6)).reshape(shape).T * 1e3
+    c_snd, f_c = summary.get("sound_speed", 1481.0), summary.get("center_frequency", 15.625e6)
+    vel = (c_snd * args.frame_rate * R["phase"] / (4 * np.pi * f_c)).reshape(shape).T * 1e3
     vel_all = vel
     vel = np.where(pd_db > -25, vel, np.nan)
 
@@ -598,6 +720,8 @@ def make_figures(args, grids, results, summary, cs_rx, ratio, n_pairs, null_shif
         ax[2].axhline(pdw * 1e3, color="k", ls="--", label="Power Doppler")
     for a, lab in zip(ax, ("signed CNR (flow vs background)", "AUC of |UPM|", "mean resolved width [um]")):
         a.set_xscale("log")
+        gate_widths = [e["c_over_sigma"] for e in meth.values()]
+        a.set_xlim(0.9 * min(gate_widths), 1.1 * max(gate_widths))
         a.set_xlabel("c / sigma  (equal value = equal gate width)")
         a.set_ylabel(lab)
         a.legend(fontsize=8)
