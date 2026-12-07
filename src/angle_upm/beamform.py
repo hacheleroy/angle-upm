@@ -9,6 +9,8 @@ For every voxel and frame it returns
     U      : uniform compounded field (standard DAS)
     Z_ang  : angular null field, sum_k sign(theta_k) * B_k
     Z_rx   : receive null field (half-aperture sign split), compounded over angles
+    B0     : image of the angle(s) with sign weight 0 (0 degrees), zero if none;
+             with U and Z_ang it gives the left/right angle-group sums
 Voxels are processed in blocks so that fine grids fit in GPU memory.
 """
 
@@ -152,7 +154,7 @@ def beamform_voxels(rf, x_pix, z_pix, acq: Acquisition, xp=np, block_voxels: int
     demod = Demodulator(n_s, acq, xp)
     col = xp.arange(n_e, dtype=xp.int32)[None, :]
 
-    out = {k: np.zeros((n_vox, n_t), dtype=np.complex64) for k in ("U", "Z_ang", "Z_rx")}
+    out = {k: np.zeros((n_vox, n_t), dtype=np.complex64) for k in ("U", "Z_ang", "Z_rx", "B0")}
     t_start = time.perf_counter()
     for b0 in range(0, n_vox, block_voxels):
         b1 = min(n_vox, b0 + block_voxels)
@@ -173,6 +175,7 @@ def beamform_voxels(rf, x_pix, z_pix, acq: Acquisition, xp=np, block_voxels: int
         U = xp.zeros((b1 - b0, n_t), dtype=xp.complex64)
         Za = xp.zeros_like(U)
         Zr = xp.zeros_like(U)
+        B0 = xp.zeros_like(U)
         for t in range(n_t):
             iq = demod(rf[:, :, :, t])
             for k in range(n_a):
@@ -183,8 +186,10 @@ def beamform_voxels(rf, x_pix, z_pix, acq: Acquisition, xp=np, block_voxels: int
                 bk = base.sum(axis=1)
                 U[:, t] += bk
                 Za[:, t] += float(w_ang[k]) * bk
+                if w_ang[k] == 0:
+                    B0[:, t] += bk
                 Zr[:, t] += (base * sign).sum(axis=1)
-        for key, arr in (("U", U), ("Z_ang", Za), ("Z_rx", Zr)):
+        for key, arr in (("U", U), ("Z_ang", Za), ("Z_rx", Zr), ("B0", B0)):
             out[key][b0:b1] = arr.get() if hasattr(arr, "get") else arr
         if verbose:
             print(f"  voxels {b1}/{n_vox}  ({time.perf_counter() - t_start:.1f} s)", flush=True)

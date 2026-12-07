@@ -32,10 +32,12 @@ def _add_echoes(rf_k, tau, amp, acq: Acquisition, n_cycles: float = 1.5, half_wi
 
 def make_rf(acq: Acquisition, n_frames: int, frame_rate: float, targets, n_tissue: int = 150,
             tissue_amp: float = 20.0, noise: float = 0.02, n_samples: int = 1600, seed: int = 0,
-            fov_x=(-3e-3, 3e-3), fov_z=(8e-3, 14e-3)):
+            fov_x=(-3e-3, 3e-3), fov_z=(8e-3, 14e-3), tx_delay_error_s=None):
     """Return rf (samples, elements, angles, frames) float32 and the target trajectories.
 
     targets: list of dicts with keys x0, z0 [m], vx, vz [m/s], amp.
+    tx_delay_error_s: optional per-angle transmit delay error [s] that the
+    beamformer does not know about (to test phase calibration).
     """
     rng = np.random.default_rng(seed)
     xe = element_x(acq)
@@ -43,8 +45,11 @@ def make_rf(acq: Acquisition, n_frames: int, frame_rate: float, targets, n_tissu
     n_a = len(angles)
     rf = np.zeros((n_samples, acq.n_elements, n_a, n_frames), dtype=np.float32)
 
+    err = np.zeros(n_a) if tx_delay_error_s is None else np.asarray(tx_delay_error_s, dtype=float)
+
     def delays(xs, zs, ang):
-        tx = plane_tx_delay(xs.astype(np.float32), zs.astype(np.float32), ang, acq)
+        k = int(np.argmin(np.abs(angles - ang)))
+        tx = plane_tx_delay(xs.astype(np.float32), zs.astype(np.float32), ang, acq) + err[k]
         rx = np.hypot(xs[:, None] - xe[None, :], zs[:, None]) / acq.c0
         return tx[:, None] + rx
 

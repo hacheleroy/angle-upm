@@ -18,12 +18,23 @@ receive half-apertures; see angle_upm.beamform.lever_arms). Equal c is therefore
 not equal resolution: for every receive c the angle domain is also evaluated at
 the matched value c * sigma_theta / sigma_rx, which gives the same gate width.
 
+Phase calibration. An antisymmetric phase error between the two halves of a
+split (left vs right steering angles, or left vs right receive half-apertures)
+moves that domain's null sideways by -delta/slope. delta is estimated from the
+data as the phase of sum_t B_R B_L^* (B_R, B_L: right and left group sums, from
+U, Z and the 0-degree image B0), smoothed over a Gaussian window (default 1 mm)
+so that the geometric part of the phase cancels over each point-spread function.
+The corrected angle domain is reported as 'angcal' (the receive estimate is a
+diagnostic only: it is biased by tens of um in synthetic tests).
+
 Metrics (summary.json)
   direction_agreement_with_cfi  sign(P_UPM) == -sign(Kasai phase) where gated
   flow_bg_ratio, signed_cnr, auc  flow (PD > -20 dB) vs background (PD < -35 dB)
   vessels                        per power-Doppler vessel on the profile row:
                                  UPM peak-to-background ratio and FWHM width
   matched_pairs                  receive c vs angle c with the same gate width
+  track_offsets                  lateral offset of each UPM track from the PD peak
+  calibration                    estimated null shifts (um) per lateral band
 
 Examples
   # GPU, MBTrace (WSL):
@@ -45,10 +56,12 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from angle_upm.analysis import detection_metrics, peak_widths_db, to_db, vessel_widths  # noqa: E402
+from angle_upm.analysis import (detection_metrics, peak_widths_db, to_db,  # noqa: E402
+                                track_offsets, vessel_widths)
 from angle_upm.beamform import (Acquisition, beamform_fields, beamform_voxels,  # noqa: E402
                                 grid_voxels, lever_arms)
-from angle_upm.core import svd_temporal_projector, upm_phase_sums, upm_rs_convention  # noqa: E402
+from angle_upm.core import (lr_correlation, phase_balance, sign_weights, svd_temporal_projector,  # noqa: E402
+                            upm_phase_sums, upm_rs_convention)
 
 PRESETS = {
     # Angle-NSI paper geometry for MBTrace
@@ -59,6 +72,11 @@ PRESETS = {
                       cross_depth_mm=11.0, svd_low=1, svd_high=10_000),
 }
 FLOW_DB, BACKGROUND_DB = -20.0, -35.0
+# P_UPM as defined in Kou et al. (arXiv Methods) is positive for flow AWAY from the probe
+# (Kasai phase < 0). Figures show -P_UPM so that, as in the colour Doppler panel, red = toward
+# the probe. arrays.npz and all metrics keep the original P_UPM sign.
+UPM_DISPLAY_SIGN = -1.0
+DOMAIN_LABEL = {"ang": "angle", "rx": "receive", "angcal": "angle, calibrated", "rxcal": "receive, calibrated"}
 
 
 def parse_args():
@@ -71,6 +89,8 @@ def parse_args():
     p.add_argument("--no-matched", action="store_true", help="do not add the matched angle-domain c values")
     p.add_argument("--c-display", type=float, default=0.1)
     p.add_argument("--frame-rate", type=float, default=1000.0, help="compounded frame rate [Hz]")
+    p.add_argument("--no-calibration", action="store_true", help="skip the left/right phase calibration")
+    p.add_argument("--cal-sigma-mm", type=float, default=1.0, help="Gaussian window of the calibration [mm]")
     p.add_argument("--cross-depth-mm", type=float, default=None,
                    help="profile depth; default: preset value, else the paper-grid row with most flow")
     p.add_argument("--map-dx-um", type=float, default=20.0)
@@ -144,12 +164,36 @@ def rf_to_device(rf, n_t, xp, mode):
     return dev, True
 
 
-def method_keys(cs_ang, cs_rx):
-    return [("ang", c) for c in cs_ang] + [("rx", c) for c in cs_rx]
+def method_keys(cs_ang, cs_rx, calibrate):
+    doms = ("ang", "rx", "angcal") if calibrate else ("ang", "rx")
+    return [(d, c) for d in doms for c in (cs_ang if d.startswith("ang") else cs_rx)]
 
 
-def filtered_products(fields, P, keys, xp, chunk, c_rs=None):
-    """Apply the temporal projector and compute PD, Kasai phase and UPM maps in voxel chunks."""
+def smooth_complex(R, gx, gz, sigma_mm):
+    """Gaussian smoothing (sigma_mm) of a complex map R (nx, nz) sampled on gx, gz [m]."""
+    from scipy.ndimage import gaussian_filter
+    sig = (sigma_mm * 1e-3 / float(np.median(np.diff(gx))), sigma_mm * 1e-3 / float(np.median(np.diff(gz))))
+    return gaussian_filter(R.real, sig, mode="nearest") + 1j * gaussian_filter(R.imag, sig, mode="nearest")
+
+
+def complex_interpolator(S, gx, gz):
+    """Bilinear interpolation of the complex map S (nx, nz) at arbitrary voxels (x, z) [m]."""
+    from scipy.interpolate import RegularGridInterpolator
+    fr = RegularGridInterpolator((gx, gz), S.real, bounds_error=False, fill_value=None)
+    fi = RegularGridInterpolator((gx, gz), S.imag, bounds_error=False, fill_value=None)
+
+    def at(x, z):
+        pts = np.stack([np.asarray(x, float), np.asarray(z, float)], axis=1)
+        return fr(pts) + 1j * fi(pts)
+    return at
+
+
+def filtered_products(fields, P, keys, xp, chunk, c_rs=None, cal=None):
+    """Apply the temporal projector and compute PD, Kasai phase and UPM maps in voxel chunks.
+
+    cal: optional dict {"ang": phasor} and/or {"rx": phasor} (one complex value per
+    voxel) giving the right-minus-left phase to remove for the 'angcal' / 'rxcal' domains.
+    """
     n_vox = fields["U"].shape[0]
     out = {"pd": np.zeros(n_vox), "phase": np.zeros(n_vox)}
     for dom, c in keys:
@@ -161,19 +205,28 @@ def filtered_products(fields, P, keys, xp, chunk, c_rs=None):
         b = min(n_vox, a + chunk)
         U = xp.asarray(fields["U"][a:b]) @ P
         Z = {"ang": xp.asarray(fields["Z_ang"][a:b]) @ P, "rx": xp.asarray(fields["Z_rx"][a:b]) @ P}
+        Uk = {"ang": U, "rx": U}
+        if cal is not None and "ang" in cal:
+            B0 = xp.asarray(fields["B0"][a:b]) @ P
+            Uk["angcal"], Z["angcal"] = phase_balance(U, Z["ang"], B0, xp.asarray(cal["ang"][a:b]))
+        if cal is not None and "rx" in cal:
+            Uk["rxcal"], Z["rxcal"] = phase_balance(U, Z["rx"], None, xp.asarray(cal["rx"][a:b]))
         r1 = (U[:, 1:] * xp.conj(U[:, :-1])).sum(1)
         out["pd"][a:b] = to_np((xp.abs(U) ** 2).sum(1))
         out["phase"][a:b] = to_np(xp.angle(r1))
         for dom, c in keys:
-            out[f"upm_{dom}_{c:g}"][a:b] = to_np(upm_phase_sums(U, Z[dom], c)["UPM"])
+            out[f"upm_{dom}_{c:g}"][a:b] = to_np(upm_phase_sums(Uk[dom], Z[dom], c)["UPM"])
         if c_rs is not None:  # Research Square ordering, for comparison
             for dom in ("ang", "rx"):
                 out[f"upmrs_{dom}_{c_rs:g}"][a:b] = to_np(upm_rs_convention(U, Z[dom], c_rs))
     return out
 
 
-def stream_products(rf, x, z, acq, xp, P, keys, n_t, args, c_rs, name):
-    """Beamform a grid chunk by chunk and keep only the reduced maps."""
+def stream_products(rf, x, z, acq, xp, P, keys, n_t, args, c_rs, name, cal_at=None):
+    """Beamform a grid chunk by chunk and keep only the reduced maps.
+
+    cal_at: optional dict {"ang": f, "rx": f}, f(x, z) -> calibration phasors.
+    """
     x_pix, z_pix = grid_voxels(x, z)
     n_vox = x_pix.size
     out, ts = None, time.perf_counter()
@@ -181,7 +234,8 @@ def stream_products(rf, x, z, acq, xp, P, keys, n_t, args, c_rs, name):
         b = min(n_vox, a + args.chunk_voxels)
         f = beamform_voxels(rf, x_pix[a:b], z_pix[a:b], acq, xp=xp, block_voxels=args.block_voxels,
                             max_frames=n_t, verbose=False)
-        r = filtered_products(f, P, keys, xp, args.chunk_voxels, c_rs=c_rs)
+        cal = None if cal_at is None else {d: fn(x_pix[a:b], z_pix[a:b]) for d, fn in cal_at.items()}
+        r = filtered_products(f, P, keys, xp, args.chunk_voxels, c_rs=c_rs, cal=cal)
         if out is None:
             out = {k: np.zeros(n_vox) for k in r}
         for k, v in r.items():
@@ -227,8 +281,14 @@ def main():
     ratio = sig_th / sig_rx
     cs_rx = sorted(set(cs + [args.c_display]))
     cs_ang = sorted(set(cs_rx + ([] if args.no_matched else [round(c * ratio, 4) for c in cs_rx])))
-    keys = method_keys(cs_ang, cs_rx)
-    sigma = {"ang": sig_th, "rx": sig_rx}
+    calibrate = not args.no_calibration
+    keys = method_keys(cs_ang, cs_rx, calibrate)
+    sigma = {"ang": sig_th, "rx": sig_rx, "angcal": sig_th, "rxcal": sig_rx}
+    k0 = 2 * np.pi * acq.fc / acq.c0
+    w_ang = sign_weights(acq.angles_deg)
+    s_ang = np.sin(np.deg2rad(np.asarray(acq.angles_deg, dtype=float)))
+    # phase slope of B_R B_L^* per metre of scatterer offset (see lr_correlation): null shift = -delta / slope
+    slope = {"ang": k0 * (s_ang[w_ang > 0].mean() - s_ang[w_ang < 0].mean()), "rx": -2 * k0 * sig_rx}
     print(f"sigma_theta = {sig_th:.4f}, sigma_rx = {sig_rx:.4f}: angle c matching receive c = c x {ratio:.3f}")
 
     # paper grid: clutter filter design + maps
@@ -242,8 +302,29 @@ def main():
     high = min(svd_high, n_frames)
     P = svd_temporal_projector(xp.asarray(fields_paper["U"]), svd_low, high)
     timings["svd_s"] = time.perf_counter() - ts
+    # left/right phase calibration from the clutter-filtered paper-grid fields
+    cal_maps, cal_at, cal_paper = {}, None, None
+    if calibrate:
+        ts = time.perf_counter()
+        nxp, nzp = len(gx_paper), len(z)
+        lr = {"ang": np.zeros(nxp * nzp, complex), "rx": np.zeros(nxp * nzp, complex)}
+        for a in range(0, nxp * nzp, args.chunk_voxels):
+            b = min(nxp * nzp, a + args.chunk_voxels)
+            U = xp.asarray(fields_paper["U"][a:b]) @ P
+            lr["ang"][a:b] = to_np(lr_correlation(U, xp.asarray(fields_paper["Z_ang"][a:b]) @ P,
+                                                  xp.asarray(fields_paper["B0"][a:b]) @ P))
+            lr["rx"][a:b] = to_np(lr_correlation(U, xp.asarray(fields_paper["Z_rx"][a:b]) @ P, None))
+        # both estimates are reported; only the angle one is applied ('angcal'): in synthetic
+        # tests the receive estimate is biased by tens of um (half-aperture PSFs are wide and
+        # the F-number aperture jumps with the voxel position), the angle one by ~5 um
+        for d in ("ang", "rx"):
+            cal_maps[d] = smooth_complex(lr[d].reshape(nxp, nzp), gx_paper, z, args.cal_sigma_mm)
+        cal_paper = {"ang": cal_maps["ang"].ravel()}
+        cal_at = {"ang": complex_interpolator(cal_maps["ang"], gx_paper, z)}
+        timings["calibration_s"] = time.perf_counter() - ts
     ts = time.perf_counter()
-    results = {"paper": filtered_products(fields_paper, P, keys, xp, args.chunk_voxels, c_rs=args.c_display)}
+    results = {"paper": filtered_products(fields_paper, P, keys, xp, args.chunk_voxels, c_rs=args.c_display,
+                                          cal=cal_paper)}
     timings["products_paper_s"] = time.perf_counter() - ts
     del fields_paper
 
@@ -263,7 +344,8 @@ def main():
         gx, gz = grids[name]
         print(f"Beamforming grid '{name}': {len(gx)} x {len(gz)} voxels")
         ts = time.perf_counter()
-        results[name] = stream_products(rf, gx, gz, acq, xp, P, keys, n_frames, args, args.c_display, name)
+        results[name] = stream_products(rf, gx, gz, acq, xp, P, keys, n_frames, args, args.c_display, name,
+                                        cal_at=cal_at)
         timings[f"{name}_s"] = time.perf_counter() - ts
 
     # ---------------- metrics ----------------
@@ -272,6 +354,8 @@ def main():
                "rf_on_gpu": on_gpu, "preset": args.preset, "svd": [svd_low, high],
                "c_values_receive": cs_rx, "c_values_angle": cs_ang,
                "sigma_theta": sig_th, "sigma_rx": sig_rx, "angle_c_per_receive_c": ratio,
+               "calibration": {"enabled": calibrate, "sigma_mm": args.cal_sigma_mm,
+                               "slope_rad_per_mm": {d: float(v) * 1e-3 for d, v in slope.items()}},
                "frame_rate_hz": args.frame_rate, "cross_section_depth_mm": float(z[iz] * 1e3),
                "cross_section_depth_choice": depth_choice,
                "flow_mask": f"PD > {FLOW_DB:g} dB", "background_mask": f"PD < {BACKGROUND_DB:g} dB",
@@ -287,7 +371,7 @@ def main():
         m = R[f"upm_{dom}_{c:g}"]
         sel = flow & (np.abs(m) > np.pi)
         agree = float(np.mean(np.sign(m[sel]) == -np.sign(R["phase"][sel]))) if sel.any() else None
-        entry = {"domain": "angle" if dom == "ang" else "receive", "c": c,
+        entry = {"domain": DOMAIN_LABEL[dom], "c": c,
                  "c_over_sigma": c / sigma[dom], "same_gate_as_receive_c": c * sig_rx / sigma[dom],
                  "direction_agreement_with_cfi": agree,
                  "flow_pixels_gated": int(sel.sum()), "flow_pixels": int(flow.sum()),
@@ -331,16 +415,50 @@ def main():
                 "mean_resolved_width_mm": float(np.mean(widths)) if widths else None})
 
     summary["matched_pairs"] = []
+    pick = ("flow_bg_ratio", "signed_cnr", "auc", "direction_agreement_with_cfi",
+            "vessels_resolved", "mean_resolved_width_mm")
     for c in cs_rx:
         ca = round(c * ratio, 4)
         if f"ang_{ca:g}" not in summary["methods"]:
             continue
-        pick = ("flow_bg_ratio", "signed_cnr", "auc", "direction_agreement_with_cfi",
-                "vessels_resolved", "mean_resolved_width_mm")
-        summary["matched_pairs"].append({
-            "receive_c": c, "angle_c": ca,
-            "receive": {k: summary["methods"][f"rx_{c:g}"].get(k) for k in pick},
-            "angle": {k: summary["methods"][f"ang_{ca:g}"].get(k) for k in pick}})
+        pair = {"receive_c": c, "angle_c": ca}
+        for d in ("rx", "ang", "angcal"):
+            key = f"{d}_{(c if d.startswith('rx') else ca):g}"
+            if key in summary["methods"]:
+                pair[DOMAIN_LABEL[d]] = {k: summary["methods"][key].get(k) for k in pick}
+        summary["matched_pairs"].append(pair)
+
+    # lateral offsets of the UPM tracks from the power-Doppler peaks (map grid), per 2-mm band
+    gx_m, gz_m = grids[mname]
+    shape_m = (len(gx_m), len(gz_m))
+    c_hi = max(cs_rx)
+    sel_keys = {f"{d}_{c:g}": R[f"upm_{d}_{c:g}"].reshape(shape_m)
+                for d, c in keys if c in (c_hi, args.c_display, round(c_hi * ratio, 4))}
+    rows, offs = track_offsets(gx_m * 1e3, gz_m * 1e3, pd_db.reshape(shape_m), R["phase"].reshape(shape_m),
+                               sel_keys)
+    edges = np.arange(np.floor(gx_m[0] * 1e3 / 2) * 2, gx_m[-1] * 1e3 + 2, 2.0)
+    bands = []
+    for lo, hi in zip(edges[:-1], edges[1:]):
+        inb = (rows[:, 0] >= lo) & (rows[:, 0] < hi) if rows.size else np.zeros(0, bool)
+        if inb.sum() >= 5:
+            bands.append({"x_mm": [float(lo), float(hi)], "n": int(inb.sum()),
+                          "median_offset_um": {k: float(np.median(v[inb]) * 1e3) for k, v in offs.items()}})
+    summary["track_offsets"] = {"n_tracks": int(len(rows)), "bands": bands,
+                                "median_abs_offset_um": {k: float(np.median(np.abs(v)) * 1e3) if v.size else None
+                                                         for k, v in offs.items()}}
+
+    if calibrate:  # estimated null shifts (um), PD-weighted over flow pixels of the paper grid
+        pdp = results["paper"]["pd"].reshape(len(gx_paper), len(z))
+        flow_p = to_db(np.sqrt(pdp)) > FLOW_DB
+        shifts = {d: -np.angle(cal_maps[d]) / slope[d] * 1e6 for d in ("ang", "rx")}
+        cb = []
+        for lo, hi in zip(edges[:-1], edges[1:]):
+            m2 = flow_p & ((gx_paper * 1e3 >= lo) & (gx_paper * 1e3 < hi))[:, None]
+            if m2.sum() >= 5:
+                cb.append({"x_mm": [float(lo), float(hi)], "n_flow_pixels": int(m2.sum()),
+                           **{f"null_shift_{d}_um": float(np.average(shifts[d][m2], weights=pdp[m2]))
+                              for d in shifts}})
+        summary["calibration"]["bands"] = cb
 
     summary["timings_s"]["total_s"] = time.perf_counter() - t0
     np.savez_compressed(args.out / "arrays.npz",
@@ -348,30 +466,48 @@ def main():
                         **{f"{g}_z_mm": grids[g][1] * 1e3 for g in results},
                         **{f"{g}_{k}": v.reshape(len(grids[g][0]), len(grids[g][1])).astype(np.float32)
                            for g in results for k, v in results[g].items()},
+                        **({f"paper_null_shift_{d}_um": (-np.angle(cal_maps[d]) / slope[d] * 1e6).astype(np.float32)
+                            for d in cal_maps}),
                         n_pairs=n_pairs, sigma_theta=sig_th, sigma_rx=sig_rx)
     with open(args.out / "summary.json", "w") as f:
         json.dump(summary, f, indent=2)
-    make_figures(args, grids, results, summary, cs_rx, ratio, n_pairs)
+    make_figures(args, grids, results, summary, cs_rx, ratio, n_pairs,
+                 null_shift={d: -np.angle(cal_maps[d]) / slope[d] * 1e6 for d in cal_maps})
     print_table(summary)
     print(f"Total {summary['timings_s']['total_s']:.0f} s. Outputs written to {args.out}")
 
 
 def print_table(summary):
+    def f(v, n=2):
+        return "-" if v is None else (f"{v:.{n}f}" if isinstance(v, float) else str(v))
+    doms = [d for d in ("receive", "angle", "receive, calibrated", "angle, calibrated")
+            if summary["matched_pairs"] and d in summary["matched_pairs"][0]]
+    short = {"receive": "rx", "angle": "ang", "receive, calibrated": "rx-cal", "angle, calibrated": "ang-cal"}
     print(f"\nMatched gate widths (angle c = receive c x {summary['angle_c_per_receive_c']:.3f}), "
           f"metrics on the '{summary['metrics_grid']}' grid:")
-    print(f"{'rx c':>6} {'ang c':>7} | {'flow/bg rx':>10} {'ang':>6} | {'CNR rx':>7} {'ang':>6} | "
-          f"{'AUC rx':>6} {'ang':>5} | {'vessels rx':>10} {'ang':>4}")
-    for p in summary["matched_pairs"]:
-        r, a = p["receive"], p["angle"]
+    for metric, n in (("signed_cnr", 2), ("auc", 3), ("vessels_resolved", 0)):
+        print(f"  {metric:<17}" + "".join(f"{short[d]:>9}" for d in doms))
+        for p in summary["matched_pairs"]:
+            lab = f"  rx c={p['receive_c']:g} / ang c={p['angle_c']:g}"
+            print(f"{lab:<19}" + "".join(f"{f(p[d].get(metric), n):>9}" for d in doms))
+    to = summary.get("track_offsets", {})
+    if to.get("bands"):
+        keys = list(to["bands"][0]["median_offset_um"])
+        print(f"\nTrack offset from the power-Doppler peak [um], median per lateral band ({to['n_tracks']} tracks):")
+        print(f"  {'x band [mm]':<14}" + "".join(f"{k:>14}" for k in keys))
+        for b in to["bands"]:
+            print(f"  {b['x_mm'][0]:>5.0f} to {b['x_mm'][1]:<5.0f} " + "".join(
+                f"{b['median_offset_um'][k]:>14.0f}" for k in keys))
+    cb = summary.get("calibration", {}).get("bands")
+    if cb:
+        print("\nEstimated null shifts from the left/right phase [um] (PD-weighted, flow pixels;"
+              " receive = diagnostic only):")
+        for b in cb:
+            print(f"  {b['x_mm'][0]:>5.0f} to {b['x_mm'][1]:<5.0f}  angle {b['null_shift_ang_um']:>+6.0f}   "
+                  f"receive {b['null_shift_rx_um']:>+6.0f}")
 
-        def f(v, n=2):
-            return "  -" if v is None else f"{v:.{n}f}"
-        print(f"{p['receive_c']:>6g} {p['angle_c']:>7g} | {f(r['flow_bg_ratio']):>10} {f(a['flow_bg_ratio']):>6} | "
-              f"{f(r['signed_cnr']):>7} {f(a['signed_cnr']):>6} | {f(r['auc'], 3):>6} {f(a['auc'], 3):>5} | "
-              f"{str(r.get('vessels_resolved', '-')):>10} {str(a.get('vessels_resolved', '-')):>4}")
 
-
-def make_figures(args, grids, results, summary, cs_rx, ratio, n_pairs):
+def make_figures(args, grids, results, summary, cs_rx, ratio, n_pairs, null_shift=None):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -403,10 +539,10 @@ def make_figures(args, grids, results, summary, cs_rx, ratio, n_pairs):
         if key not in R:
             a.axis("off")
             continue
-        m = R[key].reshape(shape).T / (2 * np.pi * n_pairs)
+        m = UPM_DISPLAY_SIGN * R[key].reshape(shape).T / (2 * np.pi * n_pairs)
         lim = max(np.percentile(np.abs(m), 99.5), 1e-6)
         im = a.imshow(m, extent=ext, cmap="RdBu_r", vmin=-lim, vmax=lim, aspect="auto")
-        a.set_title(title + " [gated fraction]")
+        a.set_title(title + "\n[signed gated fraction, + toward probe]")
         fig.colorbar(im, ax=a)
     for a in ax.ravel():
         a.set_xlabel("x [mm]")
@@ -431,11 +567,12 @@ def make_figures(args, grids, results, summary, cs_rx, ratio, n_pairs):
                                  ("ang", c_hi, "#E3A08F", f"Angle-UPM, c={c_hi:g} (same c)")):
             key = f"upm_{dom}_{c:g}"
             if key in Rp:
-                ax[1].plot(x_mm, prof(key) / (2 * np.pi * n_pairs), color=col, lw=0.8, label=lab)
+                ax[1].plot(x_mm, UPM_DISPLAY_SIGN * prof(key) / (2 * np.pi * n_pairs), color=col, lw=0.8,
+                           label=lab)
         for p in summary["profile"]["pd_peaks"]:
             for a in ax:
                 a.axvspan(p["x_mm"] - 0.3, p["x_mm"] + 0.3, color="0.9", zorder=0)
-        ax[1].set_ylabel("UPM [gated fraction]")
+        ax[1].set_ylabel("UPM [gated fraction, + toward probe]")
         ax[1].set_xlabel("x [mm]")
         ax[1].legend(loc="upper right", fontsize=8)
         fig.savefig(args.out / "fig_profiles.png", dpi=150)
@@ -443,13 +580,17 @@ def make_figures(args, grids, results, summary, cs_rx, ratio, n_pairs):
 
     meth = summary["methods"]
     fig, ax = plt.subplots(1, 3, figsize=(15, 4), constrained_layout=True)
-    for dom, col, lab in (("rx", "#1F4E79", "Receive UPM"), ("ang", "#C0504D", "Angle-UPM")):
-        ent = sorted((e for e in meth.values() if e["domain"] == ("receive" if dom == "rx" else "angle")),
+    for dom, col, ls, lab in (("rx", "#1F4E79", "-", "Receive UPM"), ("ang", "#C0504D", "-", "Angle-UPM"),
+                              ("rxcal", "#1F4E79", "--", "Receive UPM, calibrated"),
+                              ("angcal", "#C0504D", "--", "Angle-UPM, calibrated")):
+        ent = sorted((e for e in meth.values() if e["domain"] == DOMAIN_LABEL[dom]),
                      key=lambda e: e["c_over_sigma"])
+        if not ent:
+            continue
         xs = [e["c_over_sigma"] for e in ent]
         for a, k in zip(ax, ("signed_cnr", "auc", "mean_resolved_width_mm")):
             ys = [np.nan if e.get(k) is None else e[k] * (1e3 if k.endswith("_mm") else 1) for e in ent]
-            a.plot(xs, ys, "o-", color=col, label=lab)
+            a.plot(xs, ys, "o", ls=ls, color=col, label=lab, mfc="white" if ls == "--" else col)
     pdw = summary.get("profile", {}).get("pd_mean_width_mm")
     if pdw:
         ax[2].axhline(pdw * 1e3, color="k", ls="--", label="Power Doppler")
@@ -460,6 +601,48 @@ def make_figures(args, grids, results, summary, cs_rx, ratio, n_pairs):
         a.legend(fontsize=8)
     fig.savefig(args.out / "fig_c_sweep.png", dpi=150)
     plt.close(fig)
+
+    if null_shift:
+        gxp, gzp = grids["paper"]
+        Rpp = results["paper"]
+        extp = [gxp[0] * 1e3, gxp[-1] * 1e3, gzp[-1] * 1e3, gzp[0] * 1e3]
+        pdp_db = to_db(np.sqrt(Rpp["pd"])).reshape(len(gxp), len(gzp)).T
+        fig, ax = plt.subplots(2, 2, figsize=(13, 10), constrained_layout=True)
+        for a, d, lab in ((ax[0, 0], "ang", "angle"), (ax[0, 1], "rx", "receive")):
+            sh = np.where(pdp_db > -30, null_shift[d].T, np.nan)
+            im = a.imshow(sh, extent=extp, cmap="RdBu_r", vmin=-200, vmax=200, aspect="auto")
+            a.set_title(f"Estimated {lab}-null shift [um] (PD > -30 dB)")
+            fig.colorbar(im, ax=a)
+        key = f"upm_angcal_{cd:g}"
+        if key in R:
+            m = UPM_DISPLAY_SIGN * R[key].reshape(shape).T / (2 * np.pi * n_pairs)
+            lim = max(np.percentile(np.abs(m), 99.5), 1e-6)
+            im = ax[1, 0].imshow(m, extent=ext, cmap="RdBu_r", vmin=-lim, vmax=lim, aspect="auto")
+            ax[1, 0].set_title(f"Angle-UPM calibrated, c = {cd:g}\n[signed gated fraction, + toward probe]")
+            fig.colorbar(im, ax=ax[1, 0])
+        for a in (ax[0, 0], ax[0, 1], ax[1, 0]):
+            a.set_xlabel("x [mm]")
+            a.set_ylabel("z [mm]")
+        if "profile" in results:
+            px, pz = grids["profile"]
+            Rp = results["profile"]
+            x_mm = px * 1e3
+            for dom, c, col, lab in (("rx", c_hi, "#1F4E79", f"Receive UPM, c={c_hi:g}"),
+                                     ("ang", c_hi, "#E3A08F", f"Angle-UPM, c={c_hi:g}"),
+                                     ("angcal", c_hi, "#8B1A1A", f"Angle-UPM calibrated, c={c_hi:g}")):
+                k = f"upm_{dom}_{c:g}"
+                if k in Rp:
+                    ax[1, 1].plot(x_mm, UPM_DISPLAY_SIGN * Rp[k].reshape(len(px), len(pz)).mean(1)
+                                  / (2 * np.pi * n_pairs),
+                                  color=col, lw=0.8, label=lab)
+            for p in summary["profile"]["pd_peaks"]:
+                ax[1, 1].axvline(p["x_mm"], color="0.6", lw=0.6, ls=":")
+            ax[1, 1].set_title(f"Profiles at z = {summary['profile']['depth_mm']:.2f} mm (dotted: PD peaks)")
+            ax[1, 1].set_xlabel("x [mm]")
+            ax[1, 1].set_ylabel("UPM [gated fraction, + toward probe]")
+            ax[1, 1].legend(fontsize=8)
+        fig.savefig(args.out / "fig_calibration.png", dpi=150)
+        plt.close(fig)
 
 
 if __name__ == "__main__":

@@ -109,6 +109,43 @@ def upm_rs_convention(U, Z, c: float, time_axis: int = -1):
     return (P1 + P2) - (P3 + P4)
 
 
+def lr_fields(U, Z, B0=None):
+    """Left and right group sums from U = B_L + B_0 + B_R and Z = B_R - B_L.
+
+    Angle domain: B_L, B_R are the sums over negative / positive steering angles
+    and B_0 the 0-degree image (sign weight 0). Receive domain: the two
+    half-aperture sums, B0 = None.
+    """
+    rest = U if B0 is None else U - B0
+    return (rest - Z) / 2, (rest + Z) / 2
+
+
+def lr_correlation(U, Z, B0=None, time_axis: int = -1):
+    """Lag-0 cross-correlation sum_t B_R B_L^* (its phase is the right-minus-left phase)."""
+    xp = get_xp(U, Z)
+    BL, BR = lr_fields(U, Z, B0)
+    return (xp.moveaxis(BR, time_axis, -1) * xp.conj(xp.moveaxis(BL, time_axis, -1))).sum(-1)
+
+
+def phase_balance(U, Z, B0, phasor, time_axis: int = -1):
+    """Remove a right-minus-left phase difference delta = arg(phasor) from (U, Z).
+
+    The right group is rotated by -delta/2 and the left one by +delta/2, so the
+    null of Z returns to where the two groups are in phase. ``phasor`` has one
+    complex value per voxel (any magnitude); U and Z keep their frame axis.
+    Returns the corrected (U, Z).
+    """
+    xp = get_xp(U, Z)
+    h = xp.asarray(phasor)
+    h = h / xp.maximum(xp.abs(h), 1e-30)
+    h = xp.sqrt(h)                                   # e^{i delta/2}
+    h = xp.expand_dims(h, time_axis)
+    BL, BR = lr_fields(U, Z, B0)
+    BL, BR = BL * h, BR * xp.conj(h)
+    U2 = BL + BR if B0 is None else BL + BR + B0
+    return U2, BR - BL
+
+
 def svd_temporal_projector(M, low: int, high: int):
     """Temporal projector P (n_frames x n_frames) of an SVD clutter filter.
 

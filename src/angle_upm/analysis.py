@@ -142,3 +142,28 @@ def vessel_widths(x_mm, profile, pd_peaks, signs=None, window_mm: float = 0.3, m
                 row["width_mm"] = _crossing(x, s, right - 1, right, half) - _crossing(x, s, left, left + 1, half)
         rows.append(row)
     return rows
+
+
+def track_offsets(x_mm, z_mm, pd_db, phase, maps, window_mm: float = 0.3, z_lim_mm=(3.0, 15.0),
+                  min_db: float = -15.0, prominence_db: float = 6.0, min_distance_mm: float = 0.2):
+    """Lateral offset of each UPM map's peak from the power-Doppler peak, row by row.
+
+    For every depth row within z_lim_mm, power-Doppler peaks above min_db are found;
+    for each, the direction-corrected maximum (-sign(Kasai phase) * m) of every map
+    in ``maps`` (dict name -> (nx, nz) array) within +-window_mm gives an offset.
+    Returns (rows, offsets): rows is an array (n, 2) of (x_pd, z) in mm and
+    offsets a dict name -> array (n,) in mm.
+    """
+    from scipy.signal import find_peaks
+    x, z = np.asarray(x_mm, float), np.asarray(z_mm, float)
+    dist = max(1, int(round(min_distance_mm / float(np.median(np.diff(x))))))
+    rows, offs = [], {k: [] for k in maps}
+    for iz in np.flatnonzero((z >= z_lim_mm[0]) & (z <= z_lim_mm[1])):
+        pk, _ = find_peaks(pd_db[:, iz], height=min_db, prominence=prominence_db, distance=dist)
+        for i in pk:
+            idx = np.flatnonzero(np.abs(x - x[i]) <= window_mm)
+            sg = -np.sign(phase[i, iz]) or 1.0
+            rows.append((x[i], z[iz]))
+            for k, m in maps.items():
+                offs[k].append(x[idx[np.argmax(sg * m[idx, iz])]] - x[i])
+    return np.asarray(rows).reshape(-1, 2), {k: np.asarray(v) for k, v in offs.items()}
