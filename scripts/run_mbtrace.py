@@ -356,7 +356,8 @@ def main():
                "sigma_theta": sig_th, "sigma_rx": sig_rx, "angle_c_per_receive_c": ratio,
                "calibration": {"enabled": calibrate, "sigma_mm": args.cal_sigma_mm,
                                "slope_rad_per_mm": {d: float(v) * 1e-3 for d, v in slope.items()}},
-               "frame_rate_hz": args.frame_rate, "cross_section_depth_mm": float(z[iz] * 1e3),
+               "frame_rate_hz": args.frame_rate, "c_display": args.c_display,
+               "cross_section_depth_mm": float(z[iz] * 1e3),
                "cross_section_depth_choice": depth_choice,
                "flow_mask": f"PD > {FLOW_DB:g} dB", "background_mask": f"PD < {BACKGROUND_DB:g} dB",
                "grids": {k: [len(v[0]), len(v[1])] for k, v in grids.items() if k in results},
@@ -521,6 +522,7 @@ def make_figures(args, grids, results, summary, cs_rx, ratio, n_pairs, null_shif
     shape = (len(gx), len(gz))
     pd_db = to_db(np.sqrt(R["pd"])).reshape(shape).T
     vel = (1481.0 * args.frame_rate * R["phase"] / (4 * np.pi * 15.625e6)).reshape(shape).T * 1e3
+    vel_all = vel
     vel = np.where(pd_db > -25, vel, np.nan)
 
     panels = [("rx", cd, f"Receive UPM, c = {cd:g}"), ("ang", cd, f"Angle-UPM, c = {cd:g} (same c)"),
@@ -600,6 +602,43 @@ def make_figures(args, grids, results, summary, cs_rx, ratio, n_pairs, null_shif
         a.set_ylabel(lab)
         a.legend(fontsize=8)
     fig.savefig(args.out / "fig_c_sweep.png", dpi=150)
+    plt.close(fig)
+
+    # colour Doppler velocity shown only where the UPM gate fires (same units as colour Doppler)
+    cands = [("rx", c_hi, f"Receive UPM, c = {c_hi:g}"),
+             ("angcal" if f"upm_angcal_{c_hi_ang:g}" in R else "ang", c_hi_ang,
+              f"Angle-UPM{' calibrated' if f'upm_angcal_{c_hi_ang:g}' in R else ''}, c = {c_hi_ang:g} (same gate)"),
+             ("angcal" if f"upm_angcal_{cd:g}" in R else "ang", cd,
+              f"Angle-UPM{' calibrated' if f'upm_angcal_{cd:g}' in R else ''}, c = {cd:g}")]
+    vlim = np.nanpercentile(np.abs(vel), 99) if np.isfinite(vel).any() else 1
+    fig, ax = plt.subplots(2, 2, figsize=(13, 10), constrained_layout=True)
+    ax = ax.ravel()
+    im = ax[0].imshow(vel, extent=ext, cmap="RdBu_r", vmin=-vlim, vmax=vlim, aspect="auto")
+    ax[0].set_title("Colour Doppler [mm/s], + toward probe")
+    fig.colorbar(im, ax=ax[0])
+    flow_px = (pd_db > FLOW_DB).ravel()
+    for a, (dom, c, lab) in zip(ax[1:], cands):
+        key = f"upm_{dom}_{c:g}"
+        if key not in R:
+            a.axis("off")
+            continue
+        # direction-consistent gated fraction minus its local background (lateral running median
+        # over 0.6 mm, removes the slowly varying haze of side-lobe leakage) -> opacity, 1 at the
+        # 99th percentile over flow pixels
+        from scipy.ndimage import median_filter
+        g = (-np.sign(R["phase"]) * R[key] / (2 * np.pi * n_pairs)).reshape(shape)
+        nwin = max(3, int(round(0.6e-3 / float(np.median(np.diff(gx))))) | 1)
+        top = (g - median_filter(g, size=(nwin, 1), mode="nearest")).ravel()
+        hi = np.percentile(top[flow_px], 99) if flow_px.any() else top.max()
+        alpha = np.clip(top / max(hi, 1e-9), 0, 1).reshape(shape).T
+        a.imshow(np.ones_like(alpha), extent=ext, cmap="gray", vmin=0, vmax=1, aspect="auto")
+        im = a.imshow(vel_all, extent=ext, cmap="RdBu_r", vmin=-vlim, vmax=vlim, aspect="auto", alpha=alpha)
+        a.set_title(f"Colour Doppler where the gate fires\n{lab} [mm/s]", fontsize=10)
+        fig.colorbar(im, ax=a)
+    for a in ax:
+        a.set_xlabel("x [mm]")
+        a.set_ylabel("z [mm]")
+    fig.savefig(args.out / "fig_upm_velocity.png", dpi=150)
     plt.close(fig)
 
     if null_shift:
