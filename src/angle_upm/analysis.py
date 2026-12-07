@@ -69,3 +69,76 @@ def match(reference, target, tol_mm=0.15):
             used_t.add(j)
             out.append((i, j))
     return sorted(out)
+
+
+def auc(pos, neg) -> float:
+    """Area under the ROC curve for scores pos (positives) vs neg (negatives), ties averaged."""
+    from scipy.stats import rankdata
+    pos, neg = np.ravel(pos), np.ravel(neg)
+    if pos.size == 0 or neg.size == 0:
+        return float("nan")
+    r = rankdata(np.concatenate([pos, neg]))
+    return float((r[:pos.size].sum() - pos.size * (pos.size + 1) / 2) / (pos.size * neg.size))
+
+
+def detection_metrics(m, pd_db, phase, flow_db: float = -20.0, background_db: float = -35.0):
+    """How well a UPM map m separates flow from background.
+
+    flow = PD > flow_db, background = PD < background_db (dB re. the PD maximum).
+    flow_bg_ratio : mean |m| in flow / mean |m| in background
+    signed_cnr    : mean of -sign(Kasai phase) * m in flow / std of m in background
+                    (direction-consistent signal over the background fluctuation)
+    auc           : ROC area of |m| for flow vs background pixels
+    """
+    m, pd_db, phase = (np.ravel(a) for a in (m, pd_db, phase))
+    flow, bg = pd_db > flow_db, pd_db < background_db
+    if not flow.any() or not bg.any():
+        return {"flow_bg_ratio": None, "signed_cnr": None, "auc": None}
+    bg_abs, bg_std = np.mean(np.abs(m[bg])), np.std(m[bg])
+    return {
+        "flow_bg_ratio": float(np.mean(np.abs(m[flow])) / bg_abs) if bg_abs > 0 else None,
+        "signed_cnr": float(np.mean(-np.sign(phase[flow]) * m[flow]) / bg_std) if bg_std > 0 else None,
+        "auc": auc(np.abs(m[flow]), np.abs(m[bg])),
+    }
+
+
+def vessel_widths(x_mm, profile, pd_peaks, signs=None, window_mm: float = 0.3, min_snr: float = 5.0):
+    """Width of the UPM profile around each power-Doppler vessel.
+
+    profile: signed UPM profile; signs: expected sign of UPM for each vessel
+    (-sign of its Kasai phase), default +1. For each PD peak the
+    direction-corrected maximum within +-window_mm is compared with the
+    background fluctuation (MAD-based std of the profile outside all vessel
+    windows); the vessel is 'resolved' if that ratio is at least min_snr, and
+    its width is the full width at half maximum of the lobe around the maximum.
+    """
+    x = np.asarray(x_mm, float)
+    m = np.asarray(profile, float)
+    signs = np.ones(len(pd_peaks)) if signs is None else np.asarray(signs, float)
+    outside = np.ones(x.size, bool)
+    for p in pd_peaks:
+        outside &= np.abs(x - p.x_mm) > window_mm
+    ref = m[outside] if outside.sum() > 10 else m
+    bg = 1.4826 * np.median(np.abs(ref - np.median(ref)))
+    rows = []
+    for p, sg in zip(pd_peaks, signs):
+        win = np.flatnonzero(np.abs(x - p.x_mm) <= window_mm)
+        if win.size < 3:
+            continue
+        s = (sg if sg != 0 else 1.0) * m
+        i = win[np.argmax(s[win])]
+        peak = s[i]
+        snr = float(peak / bg) if bg > 0 else float("inf")
+        row = {"x_pd_mm": float(p.x_mm), "pd_width_mm": float(p.width_mm), "x_upm_mm": float(x[i]),
+               "peak_to_bg": snr, "resolved": bool(snr >= min_snr), "width_mm": None}
+        if row["resolved"]:
+            half = peak / 2.0
+            left, right = i, i
+            while left > win[0] and s[left] > half:
+                left -= 1
+            while right < win[-1] and s[right] > half:
+                right += 1
+            if s[left] <= half and s[right] <= half:
+                row["width_mm"] = _crossing(x, s, right - 1, right, half) - _crossing(x, s, left, left + 1, half)
+        rows.append(row)
+    return rows

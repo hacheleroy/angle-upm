@@ -97,23 +97,53 @@ class Demodulator:
         return (xp.fft.ifft(F * self.h, axis=0) * self.carrier).astype(xp.complex64)
 
 
+def grid_voxels(x, z):
+    """Voxel coordinates of the grid x (lateral) by z (depth), x-major (index = ix * len(z) + iz)."""
+    x = np.asarray(x, dtype=np.float32)
+    z = np.asarray(z, dtype=np.float32)
+    return np.repeat(x, len(z)).astype(np.float32), np.tile(z, len(x)).astype(np.float32)
+
+
+def lever_arms(acq: Acquisition, z: float, x: float = 0.0):
+    """Null slopes sigma of the angle and receive splits: Z/U ~ i k0 sigma dx near a point target.
+
+    sigma_theta = mean_k sign(theta_k) sin(theta_k) over all transmitted angles;
+    sigma_rx    = mean over the active aperture of sign_e sin(phi_e) at (x, z).
+    The UPM gate width scales as c / sigma, so the two domains have equal gate
+    widths when c_ang / sigma_theta = c_rx / sigma_rx.
+    """
+    ang = np.deg2rad(np.asarray(acq.angles_deg, dtype=float))
+    sigma_theta = float(np.mean(sign_weights(acq.angles_deg) * np.sin(ang)))
+    ok, sign = receive_aperture(np.array([x], np.float32), np.array([z], np.float32), acq)
+    xe = element_x(acq).astype(float)
+    sin_phi = (xe - x) / np.hypot(xe - x, z)
+    sigma_rx = float(np.mean((sign[0] * sin_phi)[ok[0]]))
+    return sigma_theta, sigma_rx
+
+
 def beamform_fields(rf, x, z, acq: Acquisition, xp=np, block_voxels: int = 8192,
                     max_frames: int | None = None, verbose: bool = True):
     """Beamform U, Z_ang and Z_rx on the grid x (lateral) by z (depth).
 
-    rf: array (samples, elements, angles, frames), real.
+    rf: array (samples, elements, angles, frames), real (NumPy, memory map or CuPy).
     Returns a dict of NumPy complex64 Casorati matrices (n_voxels, n_frames),
     with voxels ordered x-major (index = ix * len(z) + iz), as in doppler_mbtrace.py.
     """
+    x_pix, z_pix = grid_voxels(x, z)
+    return beamform_voxels(rf, x_pix, z_pix, acq, xp=xp, block_voxels=block_voxels,
+                           max_frames=max_frames, verbose=verbose)
+
+
+def beamform_voxels(rf, x_pix, z_pix, acq: Acquisition, xp=np, block_voxels: int = 8192,
+                    max_frames: int | None = None, verbose: bool = True):
+    """Beamform U, Z_ang and Z_rx at arbitrary voxels (x_pix, z_pix); see beamform_fields."""
     n_s, n_e, n_a, n_t = rf.shape
     if n_e != acq.n_elements or n_a != len(acq.angles_deg):
         raise ValueError(f"RF shape {rf.shape} does not match acquisition settings.")
     if max_frames is not None:
         n_t = min(n_t, int(max_frames))
-    x = np.asarray(x, dtype=np.float32)
-    z = np.asarray(z, dtype=np.float32)
-    x_pix = np.repeat(x, len(z)).astype(np.float32)
-    z_pix = np.tile(z, len(x)).astype(np.float32)
+    x_pix = np.asarray(x_pix, dtype=np.float32)
+    z_pix = np.asarray(z_pix, dtype=np.float32)
     n_vox = x_pix.size
     angles_rad = np.deg2rad(np.asarray(acq.angles_deg, dtype=float))
     w_ang = sign_weights(acq.angles_deg)

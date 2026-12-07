@@ -1,4 +1,4 @@
-# CUDA 12 build of CuPy; use cupy-cuda11x for an older driver/toolkit
-cupy-cuda12x>=13
+# CUDA 12 build of CuPy; [ctk] pulls the CUDA 12 runtime libraries from pip (no system CUDA toolkit needed, Blackwell-ready)
+cupy-cuda12x[ctk]>=14
 # same mach version as the Angle-NSI paper (optional: a NumPy fallback reproduces its plane-wave delays)
 mach-beamform==0.1.3
