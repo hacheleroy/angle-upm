@@ -1,0 +1,15 @@
+{
+  "seed": 20261208,
+  "trials": 8192,
+  "fc_hz": 31250000.0,
+  "frame_rate_hz": 896.0,
+  "vz_m_s": 0.002,
+  "common_phase_rad": 0.5691950975456925,
+  "matched_noiseless_width_um": 6.162386552944609,
+  "probability_channels": [
+    "correct_direction",
+    "any_nonzero_gate",
+    "wrong_direction"
+  ],
+  "model": "Additive circular Gaussian beamformed-look noise, independent between looks and frames."
+}

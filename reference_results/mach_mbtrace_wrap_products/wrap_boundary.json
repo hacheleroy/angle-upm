@@ -1,0 +1,76 @@
+{
+  "flow_pixels": 536,
+  "bins": [
+    {
+      "distance_lo_rad": 0.0,
+      "distance_hi_rad": 0.01,
+      "all_pairs": 159,
+      "active_pairs": 100,
+      "divergent_pairs": 82,
+      "disagreement_rate": 0.82,
+      "divergent_pairs_with_branch_jump": 80
+    },
+    {
+      "distance_lo_rad": 0.01,
+      "distance_hi_rad": 0.03,
+      "all_pairs": 327,
+      "active_pairs": 192,
+      "divergent_pairs": 145,
+      "disagreement_rate": 0.7552083333333334,
+      "divergent_pairs_with_branch_jump": 145
+    },
+    {
+      "distance_lo_rad": 0.03,
+      "distance_hi_rad": 0.1,
+      "all_pairs": 1031,
+      "active_pairs": 595,
+      "divergent_pairs": 422,
+      "disagreement_rate": 0.7092436974789916,
+      "divergent_pairs_with_branch_jump": 403
+    },
+    {
+      "distance_lo_rad": 0.1,
+      "distance_hi_rad": 0.3,
+      "all_pairs": 2481,
+      "active_pairs": 1129,
+      "divergent_pairs": 714,
+      "disagreement_rate": 0.6324180690876883,
+      "divergent_pairs_with_branch_jump": 663
+    },
+    {
+      "distance_lo_rad": 0.3,
+      "distance_hi_rad": null,
+      "all_pairs": 49066,
+      "active_pairs": 1844,
+      "divergent_pairs": 1242,
+      "disagreement_rate": 0.6735357917570499,
+      "divergent_pairs_with_branch_jump": 927
+    }
+  ],
+  "divergent_pairs": 2605,
+  "divergent_pairs_with_jumps": 2218,
+  "jumping_products": 2637,
+  "jump_cutoffs": [
+    {
+      "cutoff_rad": 0.03,
+      "jumps_with_circular_shift_at_most_cutoff": 9,
+      "jumps_with_both_sides_within_cutoff": 16,
+      "divergent_pairs_with_any_small_jump": 9,
+      "divergent_pairs_with_only_small_jumps": 9
+    },
+    {
+      "cutoff_rad": 0.1,
+      "jumps_with_circular_shift_at_most_cutoff": 69,
+      "jumps_with_both_sides_within_cutoff": 119,
+      "divergent_pairs_with_any_small_jump": 69,
+      "divergent_pairs_with_only_small_jumps": 67
+    },
+    {
+      "cutoff_rad": 0.3,
+      "jumps_with_circular_shift_at_most_cutoff": 401,
+      "jumps_with_both_sides_within_cutoff": 610,
+      "divergent_pairs_with_any_small_jump": 393,
+      "divergent_pairs_with_only_small_jumps": 382
+    }
+  ]
+}

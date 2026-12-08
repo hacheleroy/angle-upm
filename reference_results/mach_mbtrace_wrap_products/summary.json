@@ -1,0 +1,129 @@
+{
+  "mach_version": "0.1.3",
+  "cupy_version": "14.2.0",
+  "preset": "mbtrace",
+  "frames": 100,
+  "angles_deg": [
+    -4.0,
+    -3.0,
+    -2.0,
+    -1.0,
+    0.0,
+    1.0,
+    2.0,
+    3.0,
+    4.0
+  ],
+  "grid_shape": [
+    120,
+    170
+  ],
+  "c": 0.1,
+  "svd": [
+    10,
+    100
+  ],
+  "timings_s": {
+    "analytic_rf_and_transfer_s": 0.6172924759448506,
+    "mach_calls_s": 0.05731133701920044,
+    "angle_fields_s": 0.09179664899420459,
+    "repo_das_all_fields_s": 1.5391497539967531,
+    "mach_postprocessing_s": 0.16854735900415108
+  },
+  "comparison": {
+    "reference_pd_flow_pixels": 536,
+    "nonzero_upm_overlap_flow_pixels": 536,
+    "upm_sign_agreement_on_overlap": 0.7723880597014925,
+    "upm_map_correlation": 0.5116948651555103,
+    "pd_map_correlation": 0.9890914957603009,
+    "kasai_wrapped_phase_mae_rad_on_reference_flow": 0.013504917733371258
+  },
+  "wrap_boundary": {
+    "flow_pixels": 536,
+    "bins": [
+      {
+        "distance_lo_rad": 0.0,
+        "distance_hi_rad": 0.01,
+        "all_pairs": 159,
+        "active_pairs": 100,
+        "divergent_pairs": 82,
+        "disagreement_rate": 0.82,
+        "divergent_pairs_with_branch_jump": 80
+      },
+      {
+        "distance_lo_rad": 0.01,
+        "distance_hi_rad": 0.03,
+        "all_pairs": 327,
+        "active_pairs": 192,
+        "divergent_pairs": 145,
+        "disagreement_rate": 0.7552083333333334,
+        "divergent_pairs_with_branch_jump": 145
+      },
+      {
+        "distance_lo_rad": 0.03,
+        "distance_hi_rad": 0.1,
+        "all_pairs": 1031,
+        "active_pairs": 595,
+        "divergent_pairs": 422,
+        "disagreement_rate": 0.7092436974789916,
+        "divergent_pairs_with_branch_jump": 403
+      },
+      {
+        "distance_lo_rad": 0.1,
+        "distance_hi_rad": 0.3,
+        "all_pairs": 2481,
+        "active_pairs": 1129,
+        "divergent_pairs": 714,
+        "disagreement_rate": 0.6324180690876883,
+        "divergent_pairs_with_branch_jump": 663
+      },
+      {
+        "distance_lo_rad": 0.3,
+        "distance_hi_rad": null,
+        "all_pairs": 49066,
+        "active_pairs": 1844,
+        "divergent_pairs": 1242,
+        "disagreement_rate": 0.6735357917570499,
+        "divergent_pairs_with_branch_jump": 927
+      }
+    ],
+    "divergent_pairs": 2605,
+    "divergent_pairs_with_jumps": 2218,
+    "jumping_products": 2637,
+    "jump_cutoffs": [
+      {
+        "cutoff_rad": 0.03,
+        "jumps_with_circular_shift_at_most_cutoff": 9,
+        "jumps_with_both_sides_within_cutoff": 16,
+        "divergent_pairs_with_any_small_jump": 9,
+        "divergent_pairs_with_only_small_jumps": 9
+      },
+      {
+        "cutoff_rad": 0.1,
+        "jumps_with_circular_shift_at_most_cutoff": 69,
+        "jumps_with_both_sides_within_cutoff": 119,
+        "divergent_pairs_with_any_small_jump": 69,
+        "divergent_pairs_with_only_small_jumps": 67
+      },
+      {
+        "cutoff_rad": 0.3,
+        "jumps_with_circular_shift_at_most_cutoff": 401,
+        "jumps_with_both_sides_within_cutoff": 610,
+        "divergent_pairs_with_any_small_jump": 393,
+        "divergent_pairs_with_only_small_jumps": 382
+      }
+    ]
+  },
+  "shared_projector_comparison": {
+    "reference_pd_flow_pixels": 536,
+    "nonzero_upm_overlap_flow_pixels": 536,
+    "upm_sign_agreement_on_overlap": 0.7742537313432836,
+    "upm_map_correlation": 0.5066057780845903,
+    "pd_map_correlation": 0.9884783125818746,
+    "kasai_wrapped_phase_mae_rad_on_reference_flow": 0.011969144456088543
+  },
+  "relative_angle_null_cross_product_mismatch": {
+    "unfiltered": 0.04279468581080437,
+    "shared_projector": 0.04210880771279335
+  }
+}

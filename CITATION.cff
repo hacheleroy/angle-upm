@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite this software if you use it in your work."
+title: "Angle-UPM"
+type: software
+authors:
+  - family-names: Leroy
+    given-names: Henri
+    orcid: "https://orcid.org/0009-0009-7215-6796"
+repository-code: "https://github.com/hacheleroy/angle-upm"
+license: MIT

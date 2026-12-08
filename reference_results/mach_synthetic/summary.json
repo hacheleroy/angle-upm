@@ -1,0 +1,115 @@
+{
+  "mach_version": "0.1.3",
+  "cupy_version": "14.2.0",
+  "preset": "synthetic",
+  "frames": 40,
+  "angles_deg": [
+    -4.0,
+    -3.0,
+    -2.0,
+    -1.0,
+    0.0,
+    1.0,
+    2.0,
+    3.0,
+    4.0
+  ],
+  "grid_shape": [
+    40,
+    41
+  ],
+  "c": 0.1,
+  "svd": [
+    1,
+    40
+  ],
+  "timings_s": {
+    "analytic_rf_and_transfer_s": 1.058960084032151,
+    "mach_calls_s": 0.031307743018260226,
+    "angle_fields_s": 0.08323338899936061,
+    "repo_das_all_fields_s": 0.465986224997323,
+    "mach_postprocessing_s": 0.21678596200945321
+  },
+  "comparison": {
+    "reference_pd_flow_pixels": 36,
+    "nonzero_upm_overlap_flow_pixels": 36,
+    "upm_sign_agreement_on_overlap": 0.5833333333333334,
+    "upm_map_correlation": 0.23475727737552016,
+    "pd_map_correlation": 0.9872961818644883,
+    "kasai_wrapped_phase_mae_rad_on_reference_flow": 0.053223054856061935
+  },
+  "synthetic_groups": {
+    "mach": [
+      {
+        "target_x_mm": [
+          -0.8
+        ],
+        "pd_peak_x_mm": -0.7692307692307693,
+        "pd_peak_z_mm": 11.1,
+        "expected_toward_positive_sign": -1,
+        "kasai_sign": -1,
+        "upm_sign": -1,
+        "pd_peak_fraction_of_global": 0.3664661943912506
+      },
+      {
+        "target_x_mm": [
+          0.4
+        ],
+        "pd_peak_x_mm": 0.35897435897435903,
+        "pd_peak_z_mm": 11.1,
+        "expected_toward_positive_sign": 1,
+        "kasai_sign": 1,
+        "upm_sign": 1,
+        "pd_peak_fraction_of_global": 0.4119386672973633
+      },
+      {
+        "target_x_mm": [
+          1.2,
+          1.32
+        ],
+        "pd_peak_x_mm": 1.2820512820512822,
+        "pd_peak_z_mm": 11.0,
+        "expected_toward_positive_sign": -1,
+        "kasai_sign": -1,
+        "upm_sign": -1,
+        "pd_peak_fraction_of_global": 1.0
+      }
+    ],
+    "repo_das": [
+      {
+        "target_x_mm": [
+          -0.8
+        ],
+        "pd_peak_x_mm": -0.7692307692307693,
+        "pd_peak_z_mm": 11.1,
+        "expected_toward_positive_sign": -1,
+        "kasai_sign": -1,
+        "upm_sign": 1,
+        "pd_peak_fraction_of_global": 0.5419476628303528
+      },
+      {
+        "target_x_mm": [
+          0.4
+        ],
+        "pd_peak_x_mm": 0.35897435897435903,
+        "pd_peak_z_mm": 11.1,
+        "expected_toward_positive_sign": 1,
+        "kasai_sign": 1,
+        "upm_sign": 1,
+        "pd_peak_fraction_of_global": 0.544156014919281
+      },
+      {
+        "target_x_mm": [
+          1.2,
+          1.32
+        ],
+        "pd_peak_x_mm": 1.2820512820512822,
+        "pd_peak_z_mm": 11.0,
+        "expected_toward_positive_sign": -1,
+        "kasai_sign": -1,
+        "upm_sign": -1,
+        "pd_peak_fraction_of_global": 1.0
+      }
+    ]
+  }
+}
