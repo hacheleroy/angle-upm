@@ -1,0 +1,207 @@
+{
+  "figures": {
+    "1": {
+      "pdf": {
+        "file": "fig01_listing.pdf",
+        "sha256": "a8375dfa6ff1a4b69211ca4f901a890aa1ef3c8bbe30cf2b4d8dd0fdb70fa973"
+      },
+      "png": {
+        "file": "fig01_listing.png",
+        "sha256": "d741a2a3c22237af205722cfb33e28f39ead963ada336d32f24db3f4bbef25ae"
+      }
+    },
+    "2": {
+      "pdf": {
+        "file": "fig02_gate.pdf",
+        "sha256": "f2b00cdb947c2285e0192b720bb6840604bb9190776beb83ebe56dd4aecc4e0f"
+      },
+      "png": {
+        "file": "fig02_gate.png",
+        "sha256": "aaeaa3f34e482181c65c52493c012a08570e5bd9f0eed8437b4e9981a7597e68"
+      }
+    },
+    "3": {
+      "pdf": {
+        "file": "fig03_width.pdf",
+        "sha256": "223f343735439c31dd4076754b2e4422b681504921ecabea0b0d0a622e2e2abc"
+      },
+      "png": {
+        "file": "fig03_width.png",
+        "sha256": "fb970d71038cac58925357241bcec4b39ab5c91c60f502412b2472d6d611ba82"
+      }
+    },
+    "4": {
+      "pdf": {
+        "file": "fig04_robustness.pdf",
+        "sha256": "baa5b42bb133a7c36278728cbe0116fa3cdf9ed9eb1964974cdef6ecef2d0f7a"
+      },
+      "png": {
+        "file": "fig04_robustness.png",
+        "sha256": "abf149fe0c89403a82009c3e5c5aa9fc9b8d859e07737b62ddf3da4302ed362a"
+      }
+    },
+    "5": {
+      "pdf": {
+        "file": "fig_synthetic_direction.pdf",
+        "sha256": "07b4fbd72e787dfc7b079f0ae58995ee2e9046a6604db021b4998b56d06d152b"
+      },
+      "png": {
+        "file": "fig_synthetic_direction.png",
+        "sha256": "e46354a9a921fd35d9b946a264f1e94b109c54faec4ad91f6e6c5e4c3d0a8159"
+      }
+    },
+    "6": {
+      "pdf": {
+        "file": "fig_mbtrace_matched.pdf",
+        "sha256": "272ba7917b69fbfbc1d1402077e5213ac0c169210290de7bc3be010cfb0c3813"
+      },
+      "png": {
+        "file": "fig_mbtrace_matched.png",
+        "sha256": "d0344d47d28bd55ba3b937def349c3d1587ac854c5f0511bf5e86cd8ba97369b"
+      }
+    },
+    "7": {
+      "pdf": {
+        "file": "fig_steering_span_paper.pdf",
+        "sha256": "5a7710c3f6194b5ee540c21d158b4df653b3231ece6fb3dc2e8330dea1dd7a0f"
+      },
+      "png": {
+        "file": "fig_steering_span_paper.png",
+        "sha256": "93425434c34f98868dc875a83b8a49e1329b2744a8ce8d425e04e1ed412837bf"
+      }
+    },
+    "8": {
+      "pdf": {
+        "file": "fig_ulm43_matched_maps.pdf",
+        "sha256": "2c9a3aec260cd9249d92c3fc85edb5c997596f49b177134f64075131645011f1"
+      },
+      "png": {
+        "file": "fig_ulm43_matched_maps.png",
+        "sha256": "265d1dca03e279c84a3e3afc472313cf5b0cf7bac6285dd43afe24d5ce82abf1"
+      }
+    },
+    "9": {
+      "pdf": {
+        "file": "fig_noise_matched_width.pdf",
+        "sha256": "9ed4581dad4df95783b07e9ba23d9808d6d5c714fccf2da9a16c17d6a4b165e4"
+      },
+      "png": {
+        "file": "fig_noise_matched_width.png",
+        "sha256": "1ca62711a0128f7ebe6672a4af6c2429c71366d91a64c4526dd1fe9b08ac4507"
+      }
+    }
+  },
+  "listing": {
+    "listing_matches_core": true
+  },
+  "model_sigma": {
+    "rx": 0.23607054972691413,
+    "a18": 0.17274575977753967,
+    "a14": 0.12957857316782703,
+    "a4": 0.03876540736152303
+  },
+  "score_checks": {
+    "steering": {
+      "scoreable_windows": 7,
+      "excluded_window": [
+        43,
+        120000
+      ],
+      "angle_auc_decreases": 6,
+      "calibrated_auc_decreases": 6
+    },
+    "invivo": {
+      "mouse": 43,
+      "start_frame": 60000,
+      "frames": 1200,
+      "angles_deg": [
+        -11,
+        0,
+        11
+      ],
+      "receive_c": 0.32,
+      "angle_c": 0.1725,
+      "flow_pixels": 37259,
+      "background_pixels": 4680,
+      "shared_display_limit": 0.03,
+      "cfi_transmits_deg": [
+        -11,
+        0,
+        11
+      ],
+      "cfi_pd_threshold_db": -25,
+      "cfi_velocity_limit_mm_s": 36.95988172837847,
+      "cfi_display_pixels": 63318,
+      "metrics": {
+        "rx": {
+          "auc": 0.44341471791267395,
+          "signed_cnr": 0.37555956840515137
+        },
+        "ang": {
+          "auc": 0.4056835472583771,
+          "signed_cnr": 0.24520818889141083
+        },
+        "angcal": {
+          "auc": 0.4080120027065277,
+          "signed_cnr": 0.245849609375
+        }
+      }
+    },
+    "synthetic": {
+      "receive_c": 0.32,
+      "angle_c": 0.0526,
+      "n_pairs": 39.0,
+      "shared_upm_limit": 0.6000000238418579,
+      "profile_depths_mm": [
+        10.900000000000002,
+        11.000000000000002,
+        11.100000000000001
+      ]
+    },
+    "mbtrace": {
+      "frames": 400,
+      "n_pairs": 399.0,
+      "profile_depths_mm": [
+        9.751479289940828,
+        9.852071005917159,
+        9.95266272189349
+      ],
+      "profile_matches_saved_table": true
+    },
+    "noise_at_30_db": {
+      "Receive": {
+        "center_correct": 0.8209228515625,
+        "off_gate_any": 0.0,
+        "width_at_p_correct_half_um": 6.149112516708103
+      },
+      "Angle +/-4 deg": {
+        "center_correct": 0.4759521484375,
+        "off_gate_any": 0.00033976236979166665,
+        "width_at_p_correct_half_um": null
+      },
+      "Angle +/-11 deg": {
+        "center_correct": 0.8079833984375,
+        "off_gate_any": 0.0,
+        "width_at_p_correct_half_um": 6.055647615679796
+      },
+      "Angle +/-18 deg": {
+        "center_correct": 0.826416015625,
+        "off_gate_any": 0.0,
+        "width_at_p_correct_half_um": 6.148401644738712
+      }
+    }
+  },
+  "derived_inputs_sha256": "fdc678812cbb53a3c26eda5385e4955f2df0b91d239bb6b68ec70f18126570ca",
+  "versions": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2"
+  },
+  "source_tables": {
+    "reference_results/mbtrace-matched-profile.dat": "9caed41048dec9bbe395874d2c054457a62858e9d5d5294859de7dbeed2181d2",
+    "reference_results/ulm_window_replication/fixed_mask_scores.csv": "c1182e3fe414b2b8b45cf7b940def922689ae48f7302488032a53db3d7a38fb9",
+    "reference_results/ulm_window_replication/paired_gap_changes.csv": "5841c5507a18bd793c543d2ec37ca8dba32fb0c754e88e21b8bd93e9b1d33375",
+    "reference_results/angle_upm_noise/noise_sweep.csv": "de097d78e5b6930daeded447989b19b0b751a4f6c726234bdc869271e0400612",
+    "reference_results/angle_upm_noise/settings.json": "a2927c42ce907efdba7c9453c25c5893165219490c46b1f1aebf3d90e17ef9e0"
+  }
+}

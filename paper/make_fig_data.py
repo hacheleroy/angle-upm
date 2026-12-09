@@ -1,6 +1,8 @@
 """Regenerate data/fig_*.dat for the Angle-UPM paper (narrowband point-target model)."""
 """Generate pgfplots data for the Angle-UPM paper draft (narrowband point-target model)."""
 import os
+import argparse
+import json
 from pathlib import Path
 
 import numpy as np
@@ -10,7 +12,9 @@ F0 = 31.25e6
 K0 = 2 * np.pi * F0 / C0
 CDC = 0.32
 FR = 896.0
-OUT = str(Path(__file__).resolve().parent / "data")
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "data")
+OUT = str(parser.parse_args().out)
 os.makedirs(OUT, exist_ok=True)
 
 
@@ -219,3 +223,5 @@ for name in ("tan_eps.dat", "width_sim.dat", "width_th.dat", "shift_phase.dat", 
              "imb_profile.dat", "imbalance.dat"):
     os.remove(f"{OUT}/{name}")
 print("wrote", sorted(final))
+with open(f"{OUT}/model_summary.json", "w") as handle:
+    json.dump(summary, handle, indent=2, default=lambda value: value.tolist())
