@@ -11,7 +11,7 @@ python -m pip install -r requirements-figures.txt
 python paper/reproduce_figures.py
 ```
 
-The output directory is `results/paper_figures`; use `--out /another/directory` to change it. All nine PDF/PNG figure pairs are generated without LaTeX, a GPU, raw channel recordings or a separate download. The model is recalculated for Figures 2-4. The empirical figures are redrawn from the compact derived inputs in `reference_results/presentation/presentation_inputs.npz`. Those inputs are the output of beamforming and temporal filtering, not raw data. Rebuilding the figures and repeating the full RF/IQ reconstruction are separate stages.
+The output directory is `results/paper_figures`; use `--out /another/directory` to change it. All eleven PDF/PNG figure pairs are generated without LaTeX, a GPU, raw channel recordings or a separate download. The model is recalculated for Figures 2-4. The empirical figures are redrawn from compact derived inputs in `reference_results/presentation`, `reference_results/simus_validation` and `reference_results/mouse_accumulation`. Those inputs are the output of beamforming and temporal filtering, not raw data. Rebuilding the figures and repeating the full RF/IQ reconstruction are separate stages.
 
 | Figure | Output stem | Source and validation |
 | --- | --- | --- |
@@ -20,12 +20,14 @@ The output directory is `results/paper_figures`; use `--out /another/directory` 
 | 3 | `fig03_width` | Recomputed predicted and simulated widths; the six theory tables must agree numerically with `paper/data`. |
 | 4 | `fig04_robustness` | Recomputed phase error, lateral motion and pair imbalance data. |
 | 5 | `fig_synthetic_direction` | Saved synthetic maps and three-row profiles; common UPM color limits and positive flow toward the probe. |
-| 6 | `fig_mbtrace_matched` | Saved MBTrace maps and profiles; the plotted profiles are checked against `reference_results/mbtrace-matched-profile.dat`. |
-| 7 | `fig_steering_span_paper` | Absolute scores from `fixed_mask_scores.csv`; calculated gap changes must agree with `paired_gap_changes.csv`. |
-| 8 | `fig_ulm43_matched_maps` | Original mouse 43 window beginning at frame 60,000. Panel (a) uses the same three transmits as UPM (-11, 0, +11 degrees), with Kasai velocity `c0 * frame_rate * phase / (4*pi*fc)` and the three-transmit PD > -25 dB display mask. UPM maps are unmasked. Scoring retains the fixed nine-angle PD masks and phase reference; map CNR/AUC must agree with the saved table. |
-| 9 | `fig_noise_matched_width` | `reference_results/angle_upm_noise/noise_sweep.csv`, with simulation settings in the adjacent JSON file. The nominal noiseless width is fixed. |
+| 6 | `fig_simus_validation` | Independent PyMUST SIMUS RF; known-coordinate localization, complete pair detection and unmatched peaks. Full tables and derived profiles in `reference_results/simus_validation`. |
+| 7 | `fig_mbtrace_matched` | Saved MBTrace maps and profiles; the plotted profiles are checked against `reference_results/mbtrace-matched-profile.dat`. |
+| 8 | `fig_steering_span_paper` | Absolute scores from `fixed_mask_scores.csv`; calculated gap changes must agree with `paired_gap_changes.csv`. |
+| 9 | `fig_ulm43_matched_maps` | Original mouse 43 window beginning at frame 60,000. Panel (a) uses the same three transmits as UPM (-11, 0, +11 degrees), with Kasai velocity `c0 * frame_rate * phase / (4*pi*fc)` and the three-transmit PD > -25 dB display mask. UPM maps are unmasked. Scoring retains the fixed nine-angle PD masks and phase reference; map CNR/AUC must agree with the saved table. |
+| 10 | `fig_mouse_accumulation` | Contiguous 1x/4x recordings in mice 43 and 45, fixed display settings and initial full-angle PD scoring masks. `reference_results/mouse_accumulation` contains all three prefix durations and validates annotated metrics. |
+| 11 | `fig_noise_matched_width` | `reference_results/angle_upm_noise/noise_sweep.csv`, with simulation settings in the adjacent JSON file. The nominal noiseless width is fixed. |
 
-`figure_manifest.json` records every figure hash, package versions, input-table hashes, the compact input hash and numerical checks. PDF creation timestamps are suppressed. The five map/statistical figures are drawn by `scripts/prepare_submission_figures.py`; the build script also regenerates the theory panels and listing. The reference manifest records the files used for the manuscript. Font/rendering differences between platforms may affect file hashes; the numerical comparisons are checked independently of image hashes.
+`figure_manifest.json` records every figure hash, package versions, input-table hashes, the compact input hash and numerical checks. PDF creation timestamps are suppressed. The original map/statistical figures are drawn by `scripts/prepare_submission_figures.py`; `plot_simus_validation.py` and `plot_mouse_accumulation.py` draw the two additional validation figures. The build script also regenerates the theory panels and listing. The reference manifest records the files used for the manuscript. Font/rendering differences between platforms may affect file hashes; the numerical comparisons are checked independently of image hashes.
 
 To rebuild the compact map input after the full saved runs are available, run:
 
@@ -95,10 +97,60 @@ The reported GPU runs used CuPy 14.2.0 and mach-beamform 0.1.3. The noise sweep 
 | --- | --- |
 | Point-target width and robustness (figures 2–4) | `python paper/make_fig_data.py`; tables in `paper/data/` |
 | Synthetic flow direction (figure 5) | Synthetic GPU run above; `reference_results/synthetic_gpu/summary.json` |
-| Matched-width MBTrace comparison (figure 6) | MBTrace run above; `reference_results/mbtrace_cal/summary.json` and `reference_results/mbtrace-matched-profile.dat` |
-| ULMShare steering-span comparison (figure 7) | Window replication and plotting commands above; `reference_results/ulm_window_replication/paired_gap_changes.csv` |
+| Matched-width MBTrace comparison (figure 7) | MBTrace run above; `reference_results/mbtrace_cal/summary.json` and `reference_results/mbtrace-matched-profile.dat` |
+| ULMShare steering-span comparison (figure 8) | Window replication and plotting commands above; `reference_results/ulm_window_replication/paired_gap_changes.csv` |
 | Background threshold sensitivity | `scripts/score_background_sensitivity.py`; `reference_results/ulm_background_sensitivity.csv` |
 | Beamformer and wrap diagnostics | `scripts/validate_mach_angle_upm.py`; `reference_results/mach_mbtrace_wrap_products/` |
 | Matched-width noise sweep | `scripts/run_angle_upm_noise.py`; `reference_results/angle_upm_noise/noise_sweep.csv` |
 
 The reference outputs include numerical summaries, score tables, compact derived map inputs and the MBTrace profile data used in the manuscript. The current figure set is built with `python paper/reproduce_figures.py`; the per-run `fig_maps.png` files are diagnostic displays. The MBTrace profile averages three saved rows and uses every third lateral sample. It displays the negative stored UPM phase sum divided by the product of 2π and the number of frame pairs. Empty CSV cells indicate undefined scores.
+
+## Independent SIMUS RF validation (Figure 6)
+
+```bash
+python -m pip install -r requirements-validation.txt
+python scripts/validate_simus_targets.py --out results/simus_validation
+python scripts/plot_simus_validation.py --reference results/simus_validation --out results/paper_figures
+python scripts/score_existing_synthetic.py
+```
+
+`angle_upm.simus.simulate_points` calls `pymust.simus` for every frame/transmit, with real scatterer reflection coefficients. PyMUST 0.1.9 is pinned. It is also available through the package extra `python -m pip install -e '.[validation]'`. No MATLAB installation is required. RF synthesis and reconstruction run on CPU; this is separate from the fast saved-input figure rebuild.
+
+The acquisition uses 128 elements (100 micrometre pitch, 80 micrometre width), 15.625 MHz centre frequency, 62.5 MHz sampling, 75% bandwidth, 1.5 transmit cycles, nine angles from -4 to +4 degrees, 40 frames at 1,000 Hz, and 6 mm/s axial motion through 11 mm depth. F-number is 1. The medium is homogeneous, without attenuation, elevation focusing or tissue clutter; the temporal filter is the identity. Nominal offsets are receive 0.32 and angle 0.05255018.
+
+Pairs have 40, 80, 120, 160, 240, 320, 480 or 640 micrometre lateral separation and amplitude ratio 1 or 0.5. Four physical axial offsets (0, +11.848, -23.696 and -11.848 micrometres) vary the relative echo phase. These are not complex reflection coefficients. Each has a noiseless case and eight channel-noise realizations, seeded with 20261209 plus the realization index. White real RF-noise RMS is 2% of the noiseless isolated-target RF peak. Identical noise fields are reused for paired comparisons. The main figure's 32 conditions are four offsets by eight noise fields, not 32 independent experimental replications.
+
+Peaks are found before truth matching. PD uses isolated-target peak-power normalization (height 0.20, prominence 0.10). Direction-aligned UPM uses `2*pi*(frames-1)` normalization (height 0.10, prominence 0.05). Minimum peak distance is 20 micrometres. Matching is one-to-one with tolerance `min(20 micrometres, separation/4)`. A complete correct pair needs both targets, an intervening valley no greater than half the weaker peak, and no unmatched or wrong-direction peaks anywhere in the 1.2 mm scoring region. A merged central peak counts as unmatched. Primary results use the 2025 convention; `_rs` columns use the alternative 2026 ordering.
+
+The runner saves `protocol.json`, `simulator.json`, `single_target_scores.csv`, `pair_scores.csv`, `separation_summary.csv`, `summary.json` and compact plotting profiles. Direct two-target SIMUS calls check linear superposition for two geometries (relative complex-field differences below 2e-6). Generated RF and cached beamformed bases are not distributed. A matching output directory resumes the calculation; the protocol must match. The reference tables retain all failures, including nonmonotonic UPM pair success. This is a sparse point-target validation of our reconstruction and detector, not the full optimized receive-UPM pipeline.
+
+`score_existing_synthetic.py` reanalyzes saved profiles and the original `results/synthetic/rf.json` coordinates. That legacy data came from the original in-house model and are clearly distinguished from SIMUS results. Its outputs are in `reference_results/existing_synthetic_truth`.
+
+## Longer contiguous mouse accumulation (Figure 10)
+
+Install the data readers in addition to the GPU requirements:
+
+```bash
+python -m pip install huggingface_hub==2.6.0 hdf5plugin==7.1.0
+mkdir -p "$HOME/data/open-h-rf"
+rf43="$HOME/data/open-h-rf/mouse43_s60000_n4800_pair11.h5"
+rf45="$HOME/data/open-h-rf/mouse45_s54108_n5184_pair11.h5"
+python scripts/fetch_open_h_rf.py fetch ulmshare/data/mouse_43_acquisition_1_zea.hdf5 \
+  --start 60000 --frames 4800 --angles '0,11' --resume --out "$rf43"
+python scripts/fetch_open_h_rf.py fetch ulmshare/data/mouse_45_acquisition_1_zea.hdf5 \
+  --start 54108 --frames 5184 --angles '0,11' --resume --out "$rf45"
+python scripts/run_mbtrace.py --rf "$rf43" --max-frames 4800 --block-frames 300 \
+  --svd-low 8 --iq-conj no --grids paper,map --c-values .32 --c-display .32 \
+  --cross-depth-mm 9.5 --calibration-frames 1200 --accumulation-frames 1200,2400,4800 \
+  --require-gpu --out results/mouse43_accumulation
+python scripts/run_mbtrace.py --rf "$rf45" --max-frames 5184 --block-frames 324 \
+  --svd-low 8 --iq-conj no --grids paper,map --c-values .32 --c-display .32 \
+  --cross-depth-mm 9.5 --calibration-frames 1296 --accumulation-frames 1296,2592,5184 \
+  --require-gpu --out results/mouse45_accumulation
+python scripts/analyze_mouse_accumulation.py --results results --references results
+python scripts/plot_mouse_accumulation.py --out results/paper_figures
+```
+
+The scoring references are the original full-angle runs `results/ulm43_1200` and `results/ulm45_replication/reference` generated above; the short-window reconstructions are not regenerated as new scoring masks. There are nine angles in the mouse 43 reference and seven in mouse 45. The new prefix files store PD power, the complex lag-one sum and all UPM sums. The argument of the accumulated complex correlation supplies CFI; wrapped phase images are never averaged. The number of pairs excludes boundaries between temporal-filter blocks (1,196/4,784 for mouse 43 and 1,292/5,168 for mouse 45).
+
+All three durations per animal are retained in the compact inputs and score table. Figure 10 shows the first quarter and full length. PD is divided by frame count and displayed relative to a common longest-prefix peak mean power within each animal; the CFI display mask is -25 dB using that reference. All velocity panels use +/-37 mm/s. UPM is divided by `2*pi*n_pairs`, shown unmasked at +/-0.03, positive toward the probe. No spatial smoothing is applied. Phase calibration is fitted to the first quarter and frozen. The scores retain the original full-angle masks (> -20 dB flow, < -35 dB background) and phase reference, and remain internally defined diagnostic comparisons, not vessel truth.

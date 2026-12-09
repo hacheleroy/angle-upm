@@ -8,6 +8,11 @@ results/
 *.mat
 *.npz
 !reference_results/presentation/presentation_inputs.npz
+!reference_results/simus_validation/figure_inputs.npz
+!reference_results/existing_synthetic_truth/figure_inputs.npz
+!reference_results/mouse_accumulation/*.npz
+*.h5
+*.hdf5
 # paper build products
 *.aux
 *.log

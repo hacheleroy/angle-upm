@@ -117,21 +117,49 @@ def cmd_fetch(args):
     with open_source(args.path, args.local, args.block_mb) as fo, h5py.File(fo, "r") as f:
         info, scan, probe, custom = describe(f, args.path)
         raw = track(f)["data"]["raw_data"]
+        selected = np.arange(raw.shape[1])
+        if args.angles:
+            requested = np.asarray([float(v) for v in args.angles.split(',')])
+            actual = np.degrees(np.asarray(scan['polar_angles'], dtype=float))
+            selected = np.flatnonzero(np.any(np.isclose(np.abs(actual[:, None]), requested[None, :], atol=.03), axis=1))
+            if len(selected) == 0 or not np.allclose(np.sort(actual[selected]), -np.sort(actual[selected])[::-1], atol=.03):
+                raise ValueError('Requested transmits must include symmetric steering pairs.')
+            for key in ('polar_angles', 't0_delays', 'tx_apodizations', 'initial_times', 'focus_distances', 'transmit_origins'):
+                if key in scan and isinstance(scan[key], np.ndarray) and scan[key].ndim and scan[key].shape[0] == raw.shape[1]:
+                    scan[key] = scan[key][selected]
         n_tot = raw.shape[0]
         a = max(0, min(args.start, n_tot - 1))
         b = min(n_tot, a + args.frames)
         print(f"{args.path}: frames {a}..{b - 1} of {n_tot}, frame shape {raw.shape[1:]}", flush=True)
-        with h5py.File(out, "w") as g:
-            d = g.create_dataset("raw_data", shape=(b - a,) + raw.shape[1:], dtype=raw.dtype,
-                                 chunks=(1,) + raw.shape[1:], compression="lzf")
+        output_shape = (b - a, len(selected)) + raw.shape[2:]
+        resumed = args.resume and out.exists()
+        with h5py.File(out, "a" if resumed else "w") as g:
+            if resumed:
+                d = g['raw_data']
+                if (d.shape != output_shape or int(g.attrs['first_frame']) != a
+                        or g.attrs.get('source') != f'{REPO}/{args.path}'
+                        or json.loads(g.attrs['source_transmit_indices']) != selected.tolist()):
+                    raise ValueError('Existing download has different frames or transmits.')
+                completed = int(g.attrs.get('frames_downloaded', 0))
+            else:
+                d = g.create_dataset("raw_data", shape=output_shape, dtype=raw.dtype,
+                                     chunks=(1,) + output_shape[1:], compression="lzf")
+                completed = 0
+                g.attrs['first_frame'] = a
+                g.attrs['source'] = f'{REPO}/{args.path}'
+                g.attrs['source_transmit_indices'] = json.dumps(selected.tolist())
             step = max(1, args.batch)
-            for i in range(a, b, step):
+            for i in range(a + completed, b, step):
                 j = min(b, i + step)
-                d[i - a:j - a] = raw[i:j]
+                d[i - a:j - a] = raw[i:j, selected.tolist(), ...]
                 done = j - a
+                g.attrs['frames_downloaded'] = done
+                g.flush()
                 rate = done / max(time.perf_counter() - t, 1e-9)
                 print(f"  {done}/{b - a} frames ({rate:.1f} frames/s)", flush=True)
             for name, grp in (("scan", scan), ("probe", probe)):
+                if name in g:
+                    continue
                 gg = g.create_group(name)
                 for k, v in grp.items():
                     try:
@@ -142,6 +170,7 @@ def cmd_fetch(args):
             g.attrs["first_frame"] = a
             g.attrs["info"] = json.dumps(info, default=str)
             g.attrs["custom"] = json.dumps(custom, default=str)
+            g.attrs['download_complete'] = True
     print(f"Wrote {out} ({out.stat().st_size / 2**20:.0f} MB) in {time.perf_counter() - t:.0f} s")
 
 
@@ -158,6 +187,8 @@ def main():
     pf.add_argument("--frames", type=int, default=800)
     pf.add_argument("--batch", type=int, default=50, help="frames read per request batch")
     pf.add_argument("--out", required=True)
+    pf.add_argument("--angles", help="Keep selected |steering angles| in degrees, e.g. '0,11'.")
+    pf.add_argument("--resume", action="store_true", help="Resume a matching partial frame download.")
     args = p.parse_args()
     {"info": cmd_info, "fetch": cmd_fetch}[args.cmd](args)
 

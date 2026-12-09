@@ -1,0 +1,107 @@
+{
+  "sources": {
+    "43": {
+      "acquisition": {
+        "source": "datasets/nvidia/Open-H-RF/ulmshare/data/mouse_43_acquisition_1_zea.hdf5",
+        "first_frame": 60000,
+        "frames": 4800,
+        "depth_range_mm": [
+          2.365432492297259,
+          30.750621659691927
+        ],
+        "frame_rate_hz": 1000.0,
+        "iq": true,
+        "q_delay_corrected": true,
+        "upsample": 8,
+        "aperture_mm": 19.050000235438347,
+        "iq_conjugated": false
+      },
+      "frame_rate_hz": 1000.0,
+      "center_frequency_hz": 10416700.0,
+      "sound_speed_m_s": 1540.0,
+      "block_frames": 300,
+      "svd_low": 8,
+      "calibration_prefix_frames": 1200,
+      "reference_arrays_sha256": "c620f272c9acade36671f7eb094d81943d9ffe91cbebfbcd426ab3840ac9c3c6",
+      "reference_flow_pixels": 37259,
+      "reference_background_pixels": 4680,
+      "accumulation_sha256": {
+        "1200": "3b2c92db57db0362d5ce53fcf20d849a8fa44802f3d01c1161c146124fb41a85",
+        "2400": "ff1a4d595b898f85c349b6b3fe3302cdd583fe87f39a01523a7b2b2f6f7d7711",
+        "4800": "a8b4f9e09ab77dad1a70c1b94c4122e8dd65f51eab65bc2e075e32cc4cdc7b6c"
+      }
+    },
+    "45": {
+      "acquisition": {
+        "source": "datasets/nvidia/Open-H-RF/ulmshare/data/mouse_45_acquisition_1_zea.hdf5",
+        "first_frame": 54108,
+        "frames": 5184,
+        "depth_range_mm": [
+          2.365432492297259,
+          30.750621659691927
+        ],
+        "frame_rate_hz": 900.0,
+        "iq": true,
+        "q_delay_corrected": true,
+        "upsample": 8,
+        "aperture_mm": 19.050000235438347,
+        "iq_conjugated": false
+      },
+      "frame_rate_hz": 900.0,
+      "center_frequency_hz": 10416700.0,
+      "sound_speed_m_s": 1540.0,
+      "block_frames": 324,
+      "svd_low": 8,
+      "calibration_prefix_frames": 1296,
+      "reference_arrays_sha256": "e927d4d105fd57bc195c86c499abf9525cd1d74c07b7896f34c90092661f6247",
+      "reference_flow_pixels": 44517,
+      "reference_background_pixels": 9181,
+      "accumulation_sha256": {
+        "1296": "9eb0cb61fb0096150c400bb0d9929f7cf8af834b36c65e07b0cc0f34fd13c447",
+        "2592": "c955c46c2c7c76299eba18d1f6de102731eec4d22ec62baeceefbc076f020974",
+        "5184": "ae26698b68be8415649e27c15958ca7d684a7e247ff7cb15c1cc1af70fd6c8e7"
+      }
+    }
+  },
+  "short_prefix_reconstruction_agreement": {
+    "43": {
+      "previous_arrays_sha256": "e9e8835a1d7adff5d5cd23b9932859a7503cdedfc2e5754c31df9f6253ad8f00",
+      "pd_correlation": 0.9999999999789227,
+      "wrapped_phase_mae_rad": 1.8076324297777963e-06,
+      "rx_correlation": 0.999348926642681,
+      "ang_correlation": 0.9989557376418741,
+      "angcal_correlation": 0.9989611238558029
+    },
+    "45": {
+      "previous_arrays_sha256": "4095955a0362ade03dee6e9c29ccf61f919ae283435ee9c878a383d035561059",
+      "pd_correlation": 0.9999999999978775,
+      "wrapped_phase_mae_rad": 8.46491606800549e-07,
+      "rx_correlation": 0.9997439667980982,
+      "ang_correlation": 0.9996237257099967,
+      "angcal_correlation": 0.9995915567858088
+    }
+  },
+  "scoring": {
+    "flow_db": -20,
+    "background_db": -35,
+    "masks": "fixed original full-angle PD and Kasai phase from the initial short window (9 angles mouse 43; 7 mouse 45)",
+    "ground_truth": false
+  },
+  "display": {
+    "positive": "toward probe",
+    "upm_limit": 0.03,
+    "pd_db_range": [
+      -40,
+      0
+    ],
+    "cfi_pd_mask_db": -25,
+    "pd_reference": "maximum mean PD of the longest prefix, fixed within each animal",
+    "velocity_limit_mm_s": 37.0
+  },
+  "notes": [
+    "All prefixes are contiguous and nested.",
+    "Identical fixed-length temporal filters; no pairs across block boundaries.",
+    "Phase calibration estimated on the first short prefix and frozen.",
+    "Accumulating r1 precedes taking its argument. No spatial smoothing."
+  ]
+}

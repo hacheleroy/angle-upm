@@ -1,0 +1,272 @@
+{
+  "source_arrays_sha256": "b57ac45b5651a7cf40851eb994482d8682b8e320b9b039205407c55bf49839d0",
+  "source_truth": {
+    "targets": [
+      {
+        "x0": -0.0008,
+        "z0": 0.01085,
+        "vx": 0.0,
+        "vz": 0.008,
+        "amp": 1.0
+      },
+      {
+        "x0": 0.0004,
+        "z0": 0.01115,
+        "vx": 0.0,
+        "vz": -0.006,
+        "amp": 1.0
+      },
+      {
+        "x0": 0.0012,
+        "z0": 0.0109,
+        "vx": 0.0,
+        "vz": 0.006,
+        "amp": 1.0
+      },
+      {
+        "x0": 0.00132,
+        "z0": 0.0109,
+        "vx": 0.0,
+        "vz": 0.006,
+        "amp": 1.0
+      }
+    ],
+    "frame_rate_hz": 1000.0,
+    "frames": 40,
+    "shape": [
+      1600,
+      128,
+      9,
+      40
+    ]
+  },
+  "profile_rows_mm": [
+    10.900000000000002,
+    11.000000000000002,
+    11.100000000000001
+  ],
+  "primary": [
+    {
+      "method": "pd",
+      "receive_c": 0.32,
+      "angle_c": 0.0526,
+      "region": "isolated_A",
+      "detected_peaks": 1,
+      "matched_targets": 1,
+      "false_peaks": 0,
+      "wrong_direction_peaks": 0,
+      "localization_tolerance_um": 20.0,
+      "localization_mae_um": 1.0095391189679503e-10,
+      "localization_max_error_um": 1.0095391189679503e-10,
+      "valley_fraction": null,
+      "correctly_separated": false,
+      "peak_positions_um": [
+        -800.000000000101
+      ]
+    },
+    {
+      "method": "pd",
+      "receive_c": 0.32,
+      "angle_c": 0.0526,
+      "region": "isolated_B",
+      "detected_peaks": 1,
+      "matched_targets": 1,
+      "false_peaks": 0,
+      "wrong_direction_peaks": 0,
+      "localization_tolerance_um": 20.0,
+      "localization_mae_um": 2.0190782379359007e-10,
+      "localization_max_error_um": 2.0190782379359007e-10,
+      "valley_fraction": null,
+      "correctly_separated": false,
+      "peak_positions_um": [
+        399.9999999997981
+      ]
+    },
+    {
+      "method": "pd",
+      "receive_c": 0.32,
+      "angle_c": 0.0526,
+      "region": "pair_120",
+      "detected_peaks": 1,
+      "matched_targets": 0,
+      "false_peaks": 1,
+      "wrong_direction_peaks": 0,
+      "localization_tolerance_um": 20.0,
+      "localization_mae_um": null,
+      "localization_max_error_um": null,
+      "valley_fraction": null,
+      "correctly_separated": false,
+      "peak_positions_um": [
+        1259.9999999997258
+      ]
+    },
+    {
+      "method": "rx",
+      "receive_c": 0.32,
+      "angle_c": 0.0526,
+      "region": "isolated_A",
+      "detected_peaks": 1,
+      "matched_targets": 1,
+      "false_peaks": 0,
+      "wrong_direction_peaks": 0,
+      "localization_tolerance_um": 20.0,
+      "localization_mae_um": 8.000000000100272,
+      "localization_max_error_um": 8.000000000100272,
+      "valley_fraction": null,
+      "correctly_separated": false,
+      "peak_positions_um": [
+        -808.0000000001003
+      ]
+    },
+    {
+      "method": "rx",
+      "receive_c": 0.32,
+      "angle_c": 0.0526,
+      "region": "isolated_B",
+      "detected_peaks": 1,
+      "matched_targets": 1,
+      "false_peaks": 0,
+      "wrong_direction_peaks": 0,
+      "localization_tolerance_um": 20.0,
+      "localization_mae_um": 4.000000000201624,
+      "localization_max_error_um": 4.000000000201624,
+      "valley_fraction": null,
+      "correctly_separated": false,
+      "peak_positions_um": [
+        395.9999999997984
+      ]
+    },
+    {
+      "method": "rx",
+      "receive_c": 0.32,
+      "angle_c": 0.0526,
+      "region": "pair_120",
+      "detected_peaks": 1,
+      "matched_targets": 0,
+      "false_peaks": 1,
+      "wrong_direction_peaks": 0,
+      "localization_tolerance_um": 20.0,
+      "localization_mae_um": null,
+      "localization_max_error_um": null,
+      "valley_fraction": null,
+      "correctly_separated": false,
+      "peak_positions_um": [
+        1263.9999999997253
+      ]
+    },
+    {
+      "method": "ang",
+      "receive_c": 0.32,
+      "angle_c": 0.0526,
+      "region": "isolated_A",
+      "detected_peaks": 1,
+      "matched_targets": 1,
+      "false_peaks": 0,
+      "wrong_direction_peaks": 0,
+      "localization_tolerance_um": 20.0,
+      "localization_mae_um": 8.000000000100272,
+      "localization_max_error_um": 8.000000000100272,
+      "valley_fraction": null,
+      "correctly_separated": false,
+      "peak_positions_um": [
+        -808.0000000001003
+      ]
+    },
+    {
+      "method": "ang",
+      "receive_c": 0.32,
+      "angle_c": 0.0526,
+      "region": "isolated_B",
+      "detected_peaks": 1,
+      "matched_targets": 1,
+      "false_peaks": 0,
+      "wrong_direction_peaks": 0,
+      "localization_tolerance_um": 20.0,
+      "localization_mae_um": 4.000000000201624,
+      "localization_max_error_um": 4.000000000201624,
+      "valley_fraction": null,
+      "correctly_separated": false,
+      "peak_positions_um": [
+        395.9999999997984
+      ]
+    },
+    {
+      "method": "ang",
+      "receive_c": 0.32,
+      "angle_c": 0.0526,
+      "region": "pair_120",
+      "detected_peaks": 3,
+      "matched_targets": 0,
+      "false_peaks": 3,
+      "wrong_direction_peaks": 0,
+      "localization_tolerance_um": 20.0,
+      "localization_mae_um": null,
+      "localization_max_error_um": null,
+      "valley_fraction": null,
+      "correctly_separated": false,
+      "peak_positions_um": [
+        1167.9999999997335,
+        1259.9999999997258,
+        1349.999999999718
+      ]
+    },
+    {
+      "method": "angcal",
+      "receive_c": 0.32,
+      "angle_c": 0.0526,
+      "region": "isolated_A",
+      "detected_peaks": 1,
+      "matched_targets": 1,
+      "false_peaks": 0,
+      "wrong_direction_peaks": 0,
+      "localization_tolerance_um": 20.0,
+      "localization_mae_um": 1.0095391189679503e-10,
+      "localization_max_error_um": 1.0095391189679503e-10,
+      "valley_fraction": null,
+      "correctly_separated": false,
+      "peak_positions_um": [
+        -800.000000000101
+      ]
+    },
+    {
+      "method": "angcal",
+      "receive_c": 0.32,
+      "angle_c": 0.0526,
+      "region": "isolated_B",
+      "detected_peaks": 1,
+      "matched_targets": 1,
+      "false_peaks": 0,
+      "wrong_direction_peaks": 0,
+      "localization_tolerance_um": 20.0,
+      "localization_mae_um": 4.000000000201624,
+      "localization_max_error_um": 4.000000000201624,
+      "valley_fraction": null,
+      "correctly_separated": false,
+      "peak_positions_um": [
+        395.9999999997984
+      ]
+    },
+    {
+      "method": "angcal",
+      "receive_c": 0.32,
+      "angle_c": 0.0526,
+      "region": "pair_120",
+      "detected_peaks": 4,
+      "matched_targets": 1,
+      "false_peaks": 3,
+      "wrong_direction_peaks": 0,
+      "localization_tolerance_um": 20.0,
+      "localization_mae_um": 9.999999999719876,
+      "localization_max_error_um": 9.999999999719876,
+      "valley_fraction": null,
+      "correctly_separated": false,
+      "peak_positions_um": [
+        1167.9999999997335,
+        1257.999999999726,
+        1329.9999999997199,
+        1349.999999999718
+      ]
+    }
+  ],
+  "note": "Legacy RF data were generated by the original in-house forward model. New controlled simulations use PyMUST SIMUS."
+}

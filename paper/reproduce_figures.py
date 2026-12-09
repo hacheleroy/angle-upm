@@ -1,4 +1,4 @@
-"""Rebuild all nine manuscript figures on CPU from the bundled derived inputs.
+"""Rebuild all manuscript figures on CPU from the bundled derived inputs.
 
 The theory tables are recalculated from the point-target model. Experimental
 figures are redrawn from saved derived maps; raw-data reconstruction commands
@@ -24,6 +24,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "src"))
 import prepare_submission_figures as plots
+import plot_simus_validation as simus_plots
+import plot_mouse_accumulation as accumulation_plots
 from angle_upm.core import upm_phase_sums
 
 THEORY_COLORS = {"rx": "#1F4E79", "a18": "#C0504D", "a14": "#E69F00", "a4": "#6B8E23"}
@@ -141,9 +143,11 @@ def main():
         "synthetic": plots.synthetic(data, args.out),
         "mbtrace": plots.mbtrace(data, args.out, ROOT / "reference_results/mbtrace-matched-profile.dat"),
         "noise_at_30_db": plots.noise(plots.read_csv(ROOT / "reference_results/angle_upm_noise/noise_sweep.csv"), args.out),
+        "simus_validation": simus_plots.make_figure(ROOT / 'reference_results/simus_validation',args.out),
+        "mouse_accumulation": accumulation_plots.make_figure(ROOT / 'reference_results/mouse_accumulation',args.out),
     }
-    names = ("fig01_listing", "fig02_gate", "fig03_width", "fig04_robustness", "fig_synthetic_direction",
-             "fig_mbtrace_matched", "fig_steering_span_paper", "fig_ulm43_matched_maps", "fig_noise_matched_width")
+    names = ("fig01_listing", "fig02_gate", "fig03_width", "fig04_robustness", "fig_synthetic_direction", "fig_simus_validation",
+             "fig_mbtrace_matched", "fig_steering_span_paper", "fig_ulm43_matched_maps", "fig_mouse_accumulation", "fig_noise_matched_width")
     report = {"figures": {str(i): {suffix: {"file": f"{name}.{suffix}", "sha256": sha256(args.out / f"{name}.{suffix}")}
                                           for suffix in ("pdf", "png")} for i, name in enumerate(names, 1)},
               "listing": listing_checks, "model_sigma": summary["sigma"], "score_checks": score_checks,
@@ -155,7 +159,11 @@ def main():
                   ROOT / "reference_results/ulm_window_replication/paired_gap_changes.csv",
                   ROOT / "reference_results/angle_upm_noise/noise_sweep.csv",
                   ROOT / "reference_results/angle_upm_noise/settings.json")}}
-    (args.out / "figure_manifest.json").write_text(json.dumps(report, indent=2) + "\n")
+    for directory in ('simus_validation', 'existing_synthetic_truth', 'mouse_accumulation'):
+        for path in sorted((ROOT / 'reference_results' / directory).iterdir()):
+            if path.is_file():
+                report['source_tables'][path.relative_to(ROOT).as_posix()]=sha256(path)
+    (args.out / "figure_manifest.json").write_text(json.dumps(report, indent=2) + "\n", newline='\n')
     print(f"Regenerated all {len(names)} manuscript figures in {args.out}")
 
 

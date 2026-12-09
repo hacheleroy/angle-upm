@@ -115,6 +115,10 @@ def parse_args():
     p.add_argument("--block-frames", type=int, default=None,
                    help="process frames in blocks of this size (acquisition buffers), each with its own "
                         "SVD filter; UPM, power and Kasai sums are added over blocks (default: one block)")
+    p.add_argument('--accumulation-frames', default='',
+                   help='Save prefix PD, complex lag-one and UPM sums at these block-end frame counts.')
+    p.add_argument('--calibration-frames', type=int, default=None,
+                   help='Estimate phase calibration from this initial block-aligned prefix only.')
     p.add_argument("--angles", default=None,
                    help="keep only transmits with these |angles| in degrees, e.g. '0,11' (symmetric pairs)")
     p.add_argument("--block-voxels", type=int, default=32768, help="voxels per GPU beamforming block")
@@ -123,8 +127,11 @@ def parse_args():
                    help="copy the RF frames to the GPU once (auto: if they fit in 40%% of free memory)")
     p.add_argument("--grids", default="paper,map,profile")
     p.add_argument("--cpu", action="store_true", help="force NumPy (no CuPy)")
+    p.add_argument('--require-gpu', action='store_true', help='Stop if a working CuPy backend is unavailable.')
     p.add_argument("--device", type=int, default=0)
-    return p.parse_args()
+    args = p.parse_args()
+    args.accumulation_stops = sorted(set(int(v) for v in args.accumulation_frames.split(',') if v.strip()))
+    return args
 
 
 def load_rf(path: Path) -> np.ndarray:
@@ -264,6 +271,15 @@ def finalize(res):
     return out
 
 
+def save_accumulation(args, name, count, values, x, z, blocks):
+    """Retain additive sufficient statistics for exact temporal accumulation."""
+    pairs = sum(last-first-1 for first,last in blocks if last <= count)
+    path = args.out / f'accumulation_{name}_{count:05d}.npz'
+    np.savez_compressed(path, x_mm=np.asarray(x)*1e3, z_mm=np.asarray(z)*1e3,
+                        frames=count, n_pairs=pairs,
+                        **{key:value.reshape(len(x),len(z)) for key,value in values.items()})
+
+
 def stream_products(rf, x, z, acq, xp, Ps, blocks, keys, args, c_rs, name, cal_at=None):
     """Beamform a grid chunk by chunk (and block by block) and keep only the summed maps.
 
@@ -273,6 +289,7 @@ def stream_products(rf, x, z, acq, xp, Ps, blocks, keys, args, c_rs, name, cal_a
     x_pix, z_pix = grid_voxels(x, z)
     n_vox = x_pix.size
     out, ts = None, time.perf_counter()
+    checkpoints = {}
     for a in range(0, n_vox, args.chunk_voxels):
         b = min(n_vox, a + args.chunk_voxels)
         cal = None if cal_at is None else {d: fn(x_pix[a:b], z_pix[a:b]) for d, fn in cal_at.items()}
@@ -283,7 +300,14 @@ def stream_products(rf, x, z, acq, xp, Ps, blocks, keys, args, c_rs, name, cal_a
             if out is None:
                 out = {k: np.zeros(n_vox, dtype=v.dtype) for k, v in r.items()}
             accumulate(out, r, slice(a, b))
+            if f1 in args.accumulation_stops:
+                if f1 not in checkpoints:
+                    checkpoints[f1] = {key:np.zeros_like(value) for key,value in out.items()}
+                for key in out:
+                    checkpoints[f1][key][a:b] = out[key][a:b]
         print(f"  {name}: voxels {b}/{n_vox}  ({time.perf_counter() - ts:.1f} s)", flush=True)
+    for count, values in checkpoints.items():
+        save_accumulation(args,name,count,values,x,z,blocks)
     return finalize(out)
 
 
@@ -325,6 +349,8 @@ def main():
     grids_wanted = [g.strip() for g in args.grids.split(",")]
     args.out.mkdir(parents=True, exist_ok=True)
     xp, backend = get_backend(args.cpu, args.device)
+    if args.require_gpu and xp is np:
+        raise RuntimeError('This run requires a working CuPy GPU backend.')
     t0 = time.perf_counter()
 
     meta = {}
@@ -402,6 +428,11 @@ def main():
     # paper grid: clutter filter design (one SVD projector per frame block) + maps
     timings = {}
     blocks = make_blocks(n_frames, args.block_frames)
+    endpoints = {last for first,last in blocks}
+    if not set(args.accumulation_stops).issubset(endpoints):
+        raise ValueError('Accumulation frame counts must coincide with complete block ends.')
+    if args.calibration_frames is not None and args.calibration_frames not in endpoints:
+        raise ValueError('Calibration prefix must coincide with a complete block end.')
     print(f"Beamforming grid 'paper': {len(gx_paper)} x {len(z)} voxels, {len(blocks)} frame block(s) "
           f"{blocks[0][1] - blocks[0][0]} frames each")
     ts = time.perf_counter()
@@ -418,7 +449,9 @@ def main():
         ts = time.perf_counter()
         nxp, nzp = len(gx_paper), len(z)
         lr = {"ang": np.zeros(nxp * nzp, complex), "rx": np.zeros(nxp * nzp, complex)}
-        for fb, P in zip(fields_b, Ps):
+        for (first,last), fb, P in zip(blocks, fields_b, Ps):
+            if args.calibration_frames is not None and last > args.calibration_frames:
+                continue
             for a in range(0, nxp * nzp, args.chunk_voxels):
                 b = min(nxp * nzp, a + args.chunk_voxels)
                 U = xp.asarray(fb["U"][a:b]) @ P
@@ -435,11 +468,13 @@ def main():
         timings["calibration_s"] = time.perf_counter() - ts
     ts = time.perf_counter()
     acc = None
-    for fb, P in zip(fields_b, Ps):
+    for (first,last), fb, P in zip(blocks, fields_b, Ps):
         r = filtered_products(fb, P, keys, xp, args.chunk_voxels, c_rs=args.c_display, cal=cal_paper)
         if acc is None:
             acc = {k: np.zeros_like(v) for k, v in r.items()}
         accumulate(acc, r)
+        if last in args.accumulation_stops:
+            save_accumulation(args,'paper',last,acc,gx_paper,z,blocks)
     results = {"paper": finalize(acc)}
     timings["products_paper_s"] = time.perf_counter() - ts
     del fields_b
@@ -472,12 +507,14 @@ def main():
                "c_values_receive": cs_rx, "c_values_angle": cs_ang,
                "sigma_theta": sig_th, "sigma_rx": sig_rx, "angle_c_per_receive_c": ratio,
                "calibration": {"enabled": calibrate, "sigma_mm": args.cal_sigma_mm,
+                               "prefix_frames": args.calibration_frames or n_frames,
                                "slope_rad_per_mm": {d: float(v) * 1e-3 for d, v in slope.items()}},
                "frame_rate_hz": args.frame_rate, "c_display": args.c_display,
                "sound_speed": acq.c0, "center_frequency": acq.fc, "f_number": acq.f_number,
                "angles_deg_firing_order": np.asarray(acq.angles_deg, float).round(4).tolist(),
                "data": {**meta, "iq_conjugated": bool(acq.conj_iq)} if meta else {"source": str(args.rf)},
                "preset": preset, "x_range_mm": list(cfg["x_range_mm"]), "z_range_mm": list(cfg["z_range_mm"]),
+               "accumulation_frames": args.accumulation_stops,
                "cross_section_depth_mm": float(z[iz] * 1e3),
                "cross_section_depth_choice": depth_choice,
                "flow_mask": f"PD > {FLOW_DB:g} dB", "background_mask": f"PD < {BACKGROUND_DB:g} dB",

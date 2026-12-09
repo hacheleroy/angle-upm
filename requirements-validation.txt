@@ -1,0 +1,3 @@
+# Independent SIMUS RF generation for controlled target validation.
+-r requirements-figures.txt
+PyMUST==0.1.9
