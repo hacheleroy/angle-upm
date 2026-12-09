@@ -19,10 +19,10 @@ The output directory is `results/paper_figures`; use `--out /another/directory` 
 | 2 | `fig02_gate` | Recomputed point-target quadrature angles and gate supports from `paper/make_fig_data.py`. |
 | 3 | `fig03_width` | Recomputed predicted and simulated widths; the six theory tables must agree numerically with `paper/data`. |
 | 4 | `fig04_robustness` | Recomputed phase error, lateral motion and pair imbalance data. |
-| 5 | `fig_synthetic_direction` | Saved synthetic maps and three-row profiles; common UPM color limits and positive flow toward the probe. |
+| 5 | `fig_synthetic_direction` | Saved synthetic maps and three-row profiles, including conventional color-Doppler velocity on a separate right axis; common UPM color limits and positive flow toward the probe. |
 | 6 | `fig_simus_validation` | Independent PyMUST SIMUS RF; isolated target, successful 80 micrometre pair, failed same-depth 120 micrometre pair, full detection/unmatched-peak curves and threshold sensitivity. Source profiles and checks in `reference_results/simus_validation` and `reference_results/simus_sensitivity`. |
 | 7 | `fig_simus_froc` | Equal-amplitude SIMUS profiles; resolved-pair/false-response envelopes and held-out noise selection under both phase-product conventions. All thresholds and Appendix Table A2 in `reference_results/simus_froc`. |
-| 8 | `fig_mbtrace_matched` | Saved MBTrace maps and profiles; the plotted profiles are checked against `reference_results/mbtrace-matched-profile.dat`. |
+| 8 | `fig_mbtrace_matched` | Saved MBTrace maps and profiles; UPM values are checked against `reference_results/mbtrace-matched-profile.dat`. The added color-Doppler velocity profile is checked against `reference_results/presentation/color_doppler_profiles.csv`. |
 | 9 | `fig_steering_span_paper` | Absolute scores from `fixed_mask_scores.csv`; calculated gap changes must agree with `paired_gap_changes.csv`. |
 | 10 | `fig_ulm43_matched_maps` | Original mouse 43 window beginning at frame 60,000. Panel (a) uses the same three transmits as UPM (-11, 0, +11 degrees), with Kasai velocity `c0 * frame_rate * phase / (4*pi*fc)` and the three-transmit PD > -25 dB display mask. UPM maps are unmasked. Scoring retains the fixed nine-angle PD masks and phase reference; map CNR/AUC must agree with the saved table. |
 | 11 | `fig_mouse_accumulation` | Contiguous 1x/4x recordings in mice 43 and 45, fixed display settings and initial full-angle PD scoring masks. `reference_results/mouse_accumulation` contains all three prefix durations and validates annotated metrics. |
@@ -43,6 +43,14 @@ python scripts/prepare_submission_figures.py \
 ```
 
 This reads `synthetic_gpu`, `mbtrace_cal`, `ulm43_1200` and `ulm43_pair_11_iqplain` below the results directory. The exact input-field names, frame selections, units, display signs and mask conventions are given in the plotting source and output manifest. Below are the commands for full reconstruction.
+
+### Conventional color-Doppler profiles in Figures 5(d) and 8(d)
+
+The bundled supplement `reference_results/presentation/color_doppler_inputs.npz` includes the original `profile_phase` and `profile_pd` arrays from `results/synthetic_gpu/arrays.npz` and `results/mbtrace_cal/arrays.npz`. They share the original UPM lateral grid and three depth rows. No channel reconstruction was repeated. `color_doppler_profile_sources.json` records source-run hashes and the averaging definition.
+
+At each lateral position, each row is accepted only where its PD exceeds -25 dB relative to the peak PD power in the corresponding saved map, matching panel (a)'s display reference. The circular mean uses the argument of the sum of accepted unit phasors. Velocity is that phase times `sound_speed * frame_rate / (4*pi*center_frequency)`, converted to mm/s, with the same sign as panel (a). These are equal-row means: the original lag-one correlation magnitudes were not saved, so this is not a power-weighted complex-correlation sum. It does not average wrapped phases across temporal frames. Empty positions and undefined circular means remain gaps.
+
+The dashed green trace uses a separate right axis in mm/s, with the acquisition Nyquist limits (+/-23.696 mm/s); its zero aligns with the left UPM axis. UPM remains the unmasked arithmetic mean of the same three rows in signed gated fraction. The axes have different units and do not calibrate UPM as velocity. MBTrace retains every third lateral sample for all displayed curves; synthetic uses every sample. The full 8,002 conventional profile rows, accepted row counts and gaps are supplied in `reference_results/presentation/color_doppler_profiles.csv`. The CPU figure builder recalculates and checks them independently of the image hashes. Tests cover the circular mean across +/-pi and rejection of rows below the PD mask.
 
 ## Setup
 

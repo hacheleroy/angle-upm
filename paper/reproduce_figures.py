@@ -144,14 +144,15 @@ def main():
     (args.out/'simus_froc').mkdir(exist_ok=True)
     (args.out/'simus_froc/simus_froc_table.tex').write_bytes(
         (ROOT/'reference_results/simus_froc/simus_froc_table.tex').read_bytes())
-    with np.load(ROOT / "reference_results/presentation/presentation_inputs.npz") as saved:
-        data = {key: saved[key] for key in saved.files}
+    data = plots.load_presentation_inputs(ROOT / "reference_results/presentation/presentation_inputs.npz")
     rows = plots.read_csv(ROOT / "reference_results/ulm_window_replication/fixed_mask_scores.csv")
     score_checks = {
         "steering": plots.steering(rows, plots.read_csv(ROOT / "reference_results/ulm_window_replication/paired_gap_changes.csv"), args.out),
         "invivo": plots.invivo(data, rows, args.out),
         "synthetic": plots.synthetic(data, args.out),
         "mbtrace": plots.mbtrace(data, args.out, ROOT / "reference_results/mbtrace-matched-profile.dat"),
+        "conventional_profiles": plots.write_conventional_profiles(data, args.out,
+            ROOT / 'reference_results/presentation/color_doppler_profiles.csv'),
         "noise_at_30_db": plots.noise(plots.read_csv(ROOT / "reference_results/angle_upm_noise/noise_sweep.csv"), args.out),
         "simus_validation": simus_plots.make_figure(ROOT / 'reference_results/simus_validation',args.out),
         "mouse_accumulation": accumulation_plots.make_figure(ROOT / 'reference_results/mouse_accumulation',args.out),
@@ -171,6 +172,9 @@ def main():
                   ROOT / "reference_results/ulm_window_replication/paired_gap_changes.csv",
                   ROOT / "reference_results/angle_upm_noise/noise_sweep.csv",
                   ROOT / "reference_results/angle_upm_noise/settings.json")}}
+    for name in ('color_doppler_inputs.npz', 'color_doppler_profiles.csv', 'color_doppler_profile_sources.json'):
+        path = ROOT / 'reference_results/presentation' / name
+        report['source_tables'][path.relative_to(ROOT).as_posix()] = sha256(path)
     for directory in ('simus_validation', 'simus_sensitivity', 'simus_froc', 'existing_synthetic_truth', 'mouse_accumulation'):
         for path in sorted((ROOT / 'reference_results' / directory).iterdir()):
             if path.is_file():

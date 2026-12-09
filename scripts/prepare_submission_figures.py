@@ -18,6 +18,7 @@ import numpy as np
 from scipy.stats import rankdata
 
 COLORS = {"rx": "#454D55", "ang": "#24597D", "angcal": "#A34336"}
+CFI_COLOR = "#3E775E"
 LABELS = {"rx": "Receive UPM", "ang": "Angle-UPM", "angcal": "Calibrated Angle-UPM"}
 MARKERS = {"rx": "s", "ang": "o", "angcal": "^"}
 
@@ -50,12 +51,12 @@ def collect(results, destination):
     }
     synthetic_keys = ("map_x_mm", "map_z_mm", "map_pd", "map_phase", "n_pairs",
                       "map_upm_rx_0.32", "map_upm_ang_0.0526", "profile_x_mm",
-                      "profile_z_mm", "profile_upm_rx_0.32", "profile_upm_ang_0.0526")
+                      "profile_z_mm", "profile_pd", "profile_phase", "profile_upm_rx_0.32", "profile_upm_ang_0.0526")
     reference_keys = ("map_pd", "map_phase")
     example_keys = ("map_x_mm", "map_z_mm", "map_pd", "map_phase", "n_pairs", "map_upm_rx_0.32",
                     "map_upm_ang_0.1725", "map_upm_angcal_0.1725")
     mbtrace_keys = ("map_x_mm", "map_z_mm", "map_pd", "map_phase", "n_pairs", "map_upm_rx_0.32",
-                    "map_upm_ang_0.0526", "profile_x_mm", "profile_z_mm", "profile_upm_rx_0.32",
+                    "map_upm_ang_0.0526", "profile_x_mm", "profile_z_mm", "profile_pd", "profile_phase", "profile_upm_rx_0.32",
                     "profile_upm_ang_0.0526", "profile_upm_angcal_0.0526")
     for prefix, keys in zip(sources, (synthetic_keys, reference_keys, example_keys, mbtrace_keys)):
         with np.load(sources[prefix] / "arrays.npz") as data:
@@ -83,6 +84,107 @@ def save(fig, out, name):
         metadata = {"CreationDate": None, "ModDate": None} if suffix == "pdf" else None
         fig.savefig(out / f"{name}.{suffix}", dpi=300, bbox_inches="tight", pad_inches=.03, metadata=metadata)
     plt.close(fig)
+
+
+def conventional_doppler_profile(phase, power, reference_peak, velocity_scale, threshold_db=-25.):
+    """Circular mean of rowwise Kasai phases passing the PD display mask.
+
+    This averages unit phasors across the saved depth rows, not wrapped phase
+    values or temporal frames. The saved profiles contain the argument of the
+    lag-one correlation, not its magnitude, so this is explicitly an equal-row
+    circular mean rather than a sum of the original complex correlations.
+    """
+    phase, power = np.asarray(phase, dtype=float), np.asarray(power, dtype=float)
+    if phase.ndim != 2 or phase.shape != power.shape or reference_peak <= 0:
+        raise ValueError('Phase and power must share an (x, depth-row) grid and a positive PD reference.')
+    valid = (np.isfinite(phase) & np.isfinite(power)
+             & (power > reference_peak * 10.**(threshold_db / 10.)))
+    count = valid.sum(axis=1)
+    phasors = np.where(valid, np.exp(1j * phase), 0.).sum(axis=1)
+    velocity = np.full(phase.shape[0], np.nan)
+    defined = (count > 0) & (np.abs(phasors) > 1e-12)
+    velocity[defined] = np.angle(phasors[defined]) * float(velocity_scale)
+    return velocity, count
+
+
+def add_conventional_profile(ax, data, prefix, stride=1, legend_ax=None):
+    """Add a physical-velocity axis alongside the signed UPM phase-sum axis."""
+    get = lambda name: data[f'{prefix}__{name}']
+    scale = float(get('velocity_scale'))
+    velocity, count = conventional_doppler_profile(get('profile_phase'), get('profile_pd'),
+                                                  float(get('map_pd').max()), scale)
+    other = ax.twinx()
+    other.plot(get('profile_x_mm')[::stride], velocity[::stride], color=CFI_COLOR,
+               lw=.9, ls='--', label='Conventional color Doppler (right axis)')
+    other.set_ylabel('Velocity (mm/s)', color=CFI_COLOR, fontsize=8)
+    other.tick_params(axis='y', labelcolor=CFI_COLOR, labelsize=7)
+    other.spines['right'].set_color(CFI_COLOR)
+    other.spines['top'].set_visible(False)
+    other.set_ylim(-np.pi * scale, np.pi * scale)
+    # Align zero while keeping the two units explicitly separate.
+    magnitude = max(abs(v) for v in ax.get_ylim())
+    ax.set_ylim(-magnitude, magnitude)
+    handles, labels = ax.get_legend_handles_labels()
+    extra, names = other.get_legend_handles_labels()
+    if legend_ax is not None:
+        legend_ax.axis('off')
+        legend_ax.legend(handles + extra, labels + names, fontsize=7, frameon=False,
+                         loc='center', ncol=2)
+    else:
+        ax.legend(handles + extra, labels + names, fontsize=6.8, frameon=False, ncol=2)
+    return {'quantity': 'Kasai velocity from equal-row circular phase mean',
+            'depth_rows_mm': get('profile_z_mm').tolist(), 'pd_threshold_db': -25.,
+            'pd_reference': 'peak power in the corresponding saved map',
+            'x_samples': len(velocity), 'displayed_stride': stride,
+            'finite_velocity_samples': int(np.isfinite(velocity).sum()),
+            'accepted_row_samples': int(count.sum()), 'nyquist_velocity_mm_s': np.pi * scale}
+
+
+def conventional_profile_rows(data):
+    """Full-resolution profile values, including gaps, for independent checking."""
+    rows = []
+    for prefix in ('synthetic', 'mbtrace'):
+        get = lambda name: data[f'{prefix}__{name}']
+        velocity, count = conventional_doppler_profile(get('profile_phase'), get('profile_pd'),
+            float(get('map_pd').max()), float(get('velocity_scale')))
+        rows.extend(dict(dataset=prefix, x_mm=float(x), velocity_mm_s=float(v) if np.isfinite(v) else '',
+                         accepted_depth_rows=int(n))
+                    for x, v, n in zip(get('profile_x_mm'), velocity, count))
+    return rows
+
+
+def load_presentation_inputs(path):
+    path = Path(path)
+    with np.load(path) as saved:
+        data = {key: saved[key] for key in saved.files}
+    required = [f'{prefix}__{key}' for prefix in ('synthetic', 'mbtrace')
+                for key in ('profile_phase', 'profile_pd')]
+    if not all(key in data for key in required):
+        with np.load(path.with_name('color_doppler_inputs.npz')) as extra:
+            for prefix in ('synthetic', 'mbtrace'):
+                for key in ('profile_x_mm', 'profile_z_mm'):
+                    np.testing.assert_array_equal(data[f'{prefix}__{key}'], extra[f'{prefix}__{key}'])
+            data.update({key: extra[key] for key in required})
+    return data
+
+
+def write_conventional_profiles(data, out, reference=None):
+    rows = conventional_profile_rows(data)
+    if reference is not None:
+        saved = read_csv(reference)
+        assert len(saved) == len(rows)
+        for actual, expected in zip(rows, saved):
+            assert actual['dataset'] == expected['dataset']
+            assert actual['accepted_depth_rows'] == int(expected['accepted_depth_rows'])
+            np.testing.assert_allclose(actual['x_mm'], float(expected['x_mm']), atol=1e-12, rtol=0)
+            assert (actual['velocity_mm_s'] == '') == (expected['velocity_mm_s'] == '')
+            if expected['velocity_mm_s'] != '':
+                np.testing.assert_allclose(actual['velocity_mm_s'], float(expected['velocity_mm_s']), atol=1e-6, rtol=0)
+    with (Path(out) / 'color_doppler_profiles.csv').open('w', newline='', encoding='utf-8') as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator='\n')
+        writer.writeheader(); writer.writerows(rows)
+    return {'profile_rows': len(rows), 'reference_matches': reference is not None,
+            'finite_velocity_samples': sum(r['velocity_mm_s'] != '' for r in rows)}
 
 
 def steering(rows, gaps, out):
@@ -217,8 +319,8 @@ def mbtrace(data, out, profile_reference=None):
     pairs = float(get("n_pairs"))
     display = {m: -get(f"map_upm_{m}_{c}") / (2 * np.pi * pairs)
                for m, c in (("rx", "0.32"), ("ang", "0.0526"))}
-    fig = plt.figure(figsize=(7.2, 5.0))
-    grid = fig.add_gridspec(2, 3, height_ratios=(2, 1), hspace=.55, wspace=.40)
+    fig = plt.figure(figsize=(7.2, 5.6))
+    grid = fig.add_gridspec(3, 3, height_ratios=(2, .28, 1), hspace=.30, wspace=.40)
     titles = ("(a) Conventional color Doppler", "(b) Receive UPM", "(c) Angle-UPM")
     for j, (array, title) in enumerate(zip((velocity, display['rx'], display['ang']), titles)):
         ax = fig.add_subplot(grid[0, j])
@@ -234,7 +336,8 @@ def mbtrace(data, out, profile_reference=None):
         bar = fig.colorbar(image, ax=ax, fraction=.05, pad=.035)
         bar.set_label("Velocity (mm/s)" if j == 0 else "Signed gated fraction", fontsize=7)
         bar.ax.tick_params(labelsize=6.5)
-    ax = fig.add_subplot(grid[1, :])
+    legend_ax = fig.add_subplot(grid[1, :])
+    ax = fig.add_subplot(grid[2, :])
     profiles = []
     for method, c in (("rx", "0.32"), ("ang", "0.0526"), ("angcal", "0.0526")):
         profile = -get(f"profile_upm_{method}_{c}").astype(float).mean(axis=1) / (2 * np.pi * pairs)
@@ -248,12 +351,12 @@ def mbtrace(data, out, profile_reference=None):
             np.testing.assert_allclose(profile[::3], ref[column], atol=6e-7)
     ax.set(xlabel="Lateral position (mm)", ylabel="Signed gated fraction", xlim=(x[0], x[-1]))
     ax.set_title(f"(d) Three-row mean at depth {get('profile_z_mm').mean():.2f} mm", fontsize=8.5, loc="left")
-    ax.legend(fontsize=7, frameon=False, loc="lower right")
+    cfi_check = add_conventional_profile(ax, data, 'mbtrace', stride=3, legend_ax=legend_ax)
     ax.spines[["top", "right"]].set_visible(False)
-    fig.subplots_adjust(left=.08, right=.99, top=.94, bottom=.10)
+    fig.subplots_adjust(left=.08, right=.90, top=.94, bottom=.10)
     save(fig, out, "fig_mbtrace_matched")
     return {"frames": 400, "n_pairs": pairs, "profile_depths_mm": get("profile_z_mm").tolist(),
-            "profile_matches_saved_table": profile_reference is not None}
+            "profile_matches_saved_table": profile_reference is not None, "conventional_profile": cfi_check}
 
 
 def synthetic(data, out):
@@ -266,8 +369,8 @@ def synthetic(data, out):
     rx = -get("map_upm_rx_0.32") / (2 * np.pi * pairs)
     ang = -get("map_upm_ang_0.0526") / (2 * np.pi * pairs)
     lim = np.ceil(max(np.abs(rx).max(), np.abs(ang).max()) * 10) / 10
-    fig = plt.figure(figsize=(7.2, 5.0))
-    grid = fig.add_gridspec(2, 3, height_ratios=(2.0, 1), hspace=.55, wspace=.40)
+    fig = plt.figure(figsize=(7.2, 5.6))
+    grid = fig.add_gridspec(3, 3, height_ratios=(2.0, .28, 1), hspace=.30, wspace=.40)
     axes = [fig.add_subplot(grid[0, j]) for j in range(3)]
     for j, (ax, array, title) in enumerate(zip(axes, (vel, rx, ang),
             ("(a) Conventional color Doppler", "(b) Receive UPM", "(c) Angle-UPM"))):
@@ -284,7 +387,8 @@ def synthetic(data, out):
         bar = fig.colorbar(image, ax=ax, fraction=.05, pad=.035)
         bar.set_label("Velocity (mm/s)" if j == 0 else "Signed gated fraction", fontsize=7)
         bar.ax.tick_params(labelsize=6.5)
-    ax = fig.add_subplot(grid[1, :])
+    legend_ax = fig.add_subplot(grid[1, :])
+    ax = fig.add_subplot(grid[2, :])
     for method, c in (("rx", "0.32"), ("ang", "0.0526")):
         profile = -get(f"profile_upm_{method}_{c}").mean(axis=1) / (2 * np.pi * pairs)
         ax.plot(get("profile_x_mm"), profile, color=COLORS[method], lw=.75, label=LABELS[method])
@@ -293,12 +397,13 @@ def synthetic(data, out):
     ax.axhline(0, color=".45", lw=.55)
     ax.set(xlim=(x[0], x[-1]), xlabel="Lateral position (mm)", ylabel="Signed gated fraction")
     ax.set_title("(d) Three-row mean at depth 11.00 mm", fontsize=8.5, loc="left")
-    ax.legend(fontsize=7, frameon=False, loc="upper right")
+    cfi_check = add_conventional_profile(ax, data, 'synthetic', legend_ax=legend_ax)
     ax.spines[["top", "right"]].set_visible(False)
-    fig.subplots_adjust(left=.08, right=.99, top=.94, bottom=.10)
+    fig.subplots_adjust(left=.08, right=.90, top=.94, bottom=.10)
     save(fig, out, "fig_synthetic_direction")
     return {"receive_c": .32, "angle_c": .0526, "n_pairs": pairs,
-            "shared_upm_limit": float(lim), "profile_depths_mm": get("profile_z_mm").tolist()}
+            "shared_upm_limit": float(lim), "profile_depths_mm": get("profile_z_mm").tolist(),
+            "conventional_profile": cfi_check}
 
 
 def noise(rows, out):
@@ -354,14 +459,14 @@ def main():
     if args.results:
         data = collect(args.results, args.out / "presentation_inputs.npz")
     else:
-        with np.load(args.inputs) as saved:
-            data = {k: saved[k] for k in saved.files}
+        data = load_presentation_inputs(args.inputs)
     rows = read_csv(args.scores)
     report = {"steering": steering(rows, read_csv(args.gaps), args.out),
               "invivo": invivo(data, rows, args.out),
               "synthetic": synthetic(data, args.out),
               "mbtrace": mbtrace(data, args.out, args.mbtrace_profile),
               "noise_at_30_db": noise(read_csv(args.noise), args.out)}
+    report['conventional_profiles'] = write_conventional_profiles(data, args.out)
     (args.out / "figure_checks.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
 

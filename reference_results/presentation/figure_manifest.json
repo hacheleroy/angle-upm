@@ -43,11 +43,11 @@
     "5": {
       "pdf": {
         "file": "fig_synthetic_direction.pdf",
-        "sha256": "07b4fbd72e787dfc7b079f0ae58995ee2e9046a6604db021b4998b56d06d152b"
+        "sha256": "82033a18c6428c83ed5245441ea82117b04d952464184dc84e18771edf342b77"
       },
       "png": {
         "file": "fig_synthetic_direction.png",
-        "sha256": "e46354a9a921fd35d9b946a264f1e94b109c54faec4ad91f6e6c5e4c3d0a8159"
+        "sha256": "4c048935ea22f0af49bb11333da416291e1318d6fe5c5ff41e5c5006ea0d7b11"
       }
     },
     "6": {
@@ -73,11 +73,11 @@
     "8": {
       "pdf": {
         "file": "fig_mbtrace_matched.pdf",
-        "sha256": "272ba7917b69fbfbc1d1402077e5213ac0c169210290de7bc3be010cfb0c3813"
+        "sha256": "e5cac7eecf4ace8f580bacb4f2a5985ec9fe2f9d0651bcdce9907214e0284334"
       },
       "png": {
         "file": "fig_mbtrace_matched.png",
-        "sha256": "d0344d47d28bd55ba3b937def349c3d1587ac854c5f0511bf5e86cd8ba97369b"
+        "sha256": "2774cfd9e16a093f5dfb238d858e5cb3061eefffa123facc6c0d933844551522"
       }
     },
     "9": {
@@ -186,7 +186,22 @@
         10.900000000000002,
         11.000000000000002,
         11.100000000000001
-      ]
+      ],
+      "conventional_profile": {
+        "quantity": "Kasai velocity from equal-row circular phase mean",
+        "depth_rows_mm": [
+          10.900000000000002,
+          11.000000000000002,
+          11.100000000000001
+        ],
+        "pd_threshold_db": -25.0,
+        "pd_reference": "peak power in the corresponding saved map",
+        "x_samples": 2001,
+        "displayed_stride": 1,
+        "finite_velocity_samples": 904,
+        "accepted_row_samples": 2499,
+        "nyquist_velocity_mm_s": 23.696
+      }
     },
     "mbtrace": {
       "frames": 400,
@@ -196,7 +211,27 @@
         9.852071005917159,
         9.95266272189349
       ],
-      "profile_matches_saved_table": true
+      "profile_matches_saved_table": true,
+      "conventional_profile": {
+        "quantity": "Kasai velocity from equal-row circular phase mean",
+        "depth_rows_mm": [
+          9.751479289940828,
+          9.852071005917159,
+          9.95266272189349
+        ],
+        "pd_threshold_db": -25.0,
+        "pd_reference": "peak power in the corresponding saved map",
+        "x_samples": 6001,
+        "displayed_stride": 3,
+        "finite_velocity_samples": 2200,
+        "accepted_row_samples": 6435,
+        "nyquist_velocity_mm_s": 23.696
+      }
+    },
+    "conventional_profiles": {
+      "profile_rows": 8002,
+      "reference_matches": true,
+      "finite_velocity_samples": 3104
     },
     "noise_at_30_db": {
       "Receive": {
@@ -763,6 +798,9 @@
     "reference_results/ulm_window_replication/paired_gap_changes.csv": "26342d78f10b36e08e84df009648a0559c2d50562768e69cb167825a60d69544",
     "reference_results/angle_upm_noise/noise_sweep.csv": "15f2d39db051c210bf1975da9098f37a9391dc44d4e4b735869afc6d71c93c07",
     "reference_results/angle_upm_noise/settings.json": "a2927c42ce907efdba7c9453c25c5893165219490c46b1f1aebf3d90e17ef9e0",
+    "reference_results/presentation/color_doppler_inputs.npz": "ea4e7252a760781b5d3942274d2f9ac46d4dd22797c0a3fb5487ca690b8b5295",
+    "reference_results/presentation/color_doppler_profiles.csv": "c8e4d2cbc50b2e1c3306ea2e4997af18af327f6cb854c5d61f156ff4de4eabb4",
+    "reference_results/presentation/color_doppler_profile_sources.json": "e39f13a024fa65946f4301cbbeb70652d5b226140193d1a4a0242264940a4acd",
     "reference_results/simus_validation/figure_inputs.npz": "a19e866aca4e55d7d95cdf33c19dc78c8bb8642791c07744c77f24c97c94c48b",
     "reference_results/simus_validation/pair_scores.csv": "db52b4e0691a464977564d11327e42a714a2e3d2d8b765da0b658c91d94b2cb9",
     "reference_results/simus_validation/protocol.json": "2f34e567791bc91f656859d22006b64bd45da556ecea73cafee2007ba5e17cc6",

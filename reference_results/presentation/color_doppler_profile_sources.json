@@ -1,0 +1,19 @@
+{
+  "synthetic": {
+    "run": "synthetic_gpu",
+    "source_arrays_sha256": "b57ac45b5651a7cf40851eb994482d8682b8e320b9b039205407c55bf49839d0",
+    "added_fields": [
+      "profile_phase",
+      "profile_pd"
+    ]
+  },
+  "mbtrace": {
+    "run": "mbtrace_cal",
+    "source_arrays_sha256": "45a4aaf973a0f0f8925d12a8162dcd89ec654eed9d584ccdcbfb6ea0ff55c7e1",
+    "added_fields": [
+      "profile_phase",
+      "profile_pd"
+    ]
+  },
+  "profile_definition": "Equal-weight circular mean of saved rowwise Kasai phases passing PD > -25 dB relative to peak corresponding map power; velocity conversion is identical to panel (a). Gaps mean no accepted rows or undefined circular mean. Not a sum of lag-one correlation magnitudes, which were not saved."
+}
