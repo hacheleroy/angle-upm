@@ -1,0 +1,30 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Complete correct-pair counts for equal-amplitude SIMUS targets separated laterally by \SI{80}{\micro\metre}. (a) Detector sensitivity across four physical axial offsets and eight noise realizations (32 conditions). The factor multiplies both peak height $h$ and prominence $p$; the displayed thresholds are for UPM, and PD uses $2h$ and $2p$. (b) Axial-offset breakdown at the manuscript thresholds (factor 1), with eight noise realizations per offset. Rx and Angle denote our receive- and angle-domain implementations; 25 and 26 denote the 2025 and 2026 phase-product conventions. These are paired, post hoc sensitivity checks on the same simulated data.}
+\label{tab:simus-sensitivity}
+\begin{tabular}{rrrrrrrr}
+\toprule
+\multicolumn{8}{l}{(a) Threshold sensitivity}\\
+Factor & $h$ & $p$ & PD & Rx 25 & Angle 25 & Rx 26 & Angle 26\\
+\midrule
+0.5 & 0.05 & 0.025 & 0/32 & 0/32 & 0/32 & 0/32 & 0/32\\
+0.75 & 0.075 & 0.0375 & 0/32 & 2/32 & 11/32 & 3/32 & 11/32\\
+1 & 0.1 & 0.05 & 0/32 & 4/32 & 23/32 & 14/32 & 22/32\\
+1.5 & 0.15 & 0.075 & 0/32 & 0/32 & 17/32 & 0/32 & 14/32\\
+2 & 0.2 & 0.1 & 0/32 & 0/32 & 1/32 & 0/32 & 2/32\\
+\bottomrule
+\end{tabular}
+\par\medskip
+\begin{tabular}{rrrrrr}
+\toprule
+\multicolumn{6}{l}{(b) Axial-offset dependence at factor 1}\\
+Offset ($\mu$m) & PD & Rx 25 & Angle 25 & Rx 26 & Angle 26\\
+\midrule
+0 & 0/8 & 0/8 & 0/8 & 0/8 & 0/8\\
++11.848 & 0/8 & 3/8 & 8/8 & 6/8 & 7/8\\
+-23.696 & 0/8 & 0/8 & 8/8 & 0/8 & 8/8\\
+-11.848 & 0/8 & 1/8 & 7/8 & 8/8 & 7/8\\
+\bottomrule
+\end{tabular}
+\end{table}

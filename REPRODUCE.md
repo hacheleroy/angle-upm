@@ -20,7 +20,7 @@ The output directory is `results/paper_figures`; use `--out /another/directory` 
 | 3 | `fig03_width` | Recomputed predicted and simulated widths; the six theory tables must agree numerically with `paper/data`. |
 | 4 | `fig04_robustness` | Recomputed phase error, lateral motion and pair imbalance data. |
 | 5 | `fig_synthetic_direction` | Saved synthetic maps and three-row profiles; common UPM color limits and positive flow toward the probe. |
-| 6 | `fig_simus_validation` | Independent PyMUST SIMUS RF; known-coordinate localization, complete pair detection and unmatched peaks. Full tables and derived profiles in `reference_results/simus_validation`. |
+| 6 | `fig_simus_validation` | Independent PyMUST SIMUS RF; isolated target, successful 80 micrometre pair, failed same-depth 120 micrometre pair, full detection/unmatched-peak curves and threshold sensitivity. Source profiles and checks in `reference_results/simus_validation` and `reference_results/simus_sensitivity`. |
 | 7 | `fig_mbtrace_matched` | Saved MBTrace maps and profiles; the plotted profiles are checked against `reference_results/mbtrace-matched-profile.dat`. |
 | 8 | `fig_steering_span_paper` | Absolute scores from `fixed_mask_scores.csv`; calculated gap changes must agree with `paired_gap_changes.csv`. |
 | 9 | `fig_ulm43_matched_maps` | Original mouse 43 window beginning at frame 60,000. Panel (a) uses the same three transmits as UPM (-11, 0, +11 degrees), with Kasai velocity `c0 * frame_rate * phase / (4*pi*fc)` and the three-transmit PD > -25 dB display mask. UPM maps are unmasked. Scoring retains the fixed nine-angle PD masks and phase reference; map CNR/AUC must agree with the saved table. |
@@ -121,6 +121,26 @@ The acquisition uses 128 elements (100 micrometre pitch, 80 micrometre width), 1
 Pairs have 40, 80, 120, 160, 240, 320, 480 or 640 micrometre lateral separation and amplitude ratio 1 or 0.5. Four physical axial offsets (0, +11.848, -23.696 and -11.848 micrometres) vary the relative echo phase. These are not complex reflection coefficients. Each has a noiseless case and eight channel-noise realizations, seeded with 20261209 plus the realization index. White real RF-noise RMS is 2% of the noiseless isolated-target RF peak. Identical noise fields are reused for paired comparisons. The main figure's 32 conditions are four offsets by eight noise fields, not 32 independent experimental replications.
 
 Peaks are found before truth matching. PD uses isolated-target peak-power normalization (height 0.20, prominence 0.10). Direction-aligned UPM uses `2*pi*(frames-1)` normalization (height 0.10, prominence 0.05). Minimum peak distance is 20 micrometres. Matching is one-to-one with tolerance `min(20 micrometres, separation/4)`. A complete correct pair needs both targets, an intervening valley no greater than half the weaker peak, and no unmatched or wrong-direction peaks anywhere in the 1.2 mm scoring region. A merged central peak counts as unmatched. Primary results use the 2025 convention; `_rs` columns use the alternative 2026 ordering.
+
+### Detector and axial-offset sensitivity (Figure 6 and Appendix Table A1)
+
+The manuscript reports a post hoc sensitivity check on the same equal-amplitude acquisitions. From the bundled compact profiles, no RF or simulator is needed:
+
+```bash
+python scripts/analyze_simus_sensitivity.py
+```
+
+To rebuild those compact profiles after a full SIMUS run, use:
+
+```bash
+python scripts/analyze_simus_sensitivity.py --source results/simus_validation
+```
+
+Both modes write `threshold_scores.csv` (all 6,400 method/condition/threshold scores), `threshold_summary.csv`, `axial_offset_summary.csv` and `simus_sensitivity_table.tex` in `reference_results/simus_sensitivity`. The archive `profile_inputs.npz` contains derived profiles, not RF. Height and prominence are multiplied together by 0.5, 0.75, 1, 1.5 and 2. Every other detection rule is held fixed. All eight separations and both UPM conventions are retained. Counts at factor 1 must reproduce all 40 original method/separation counts exactly.
+
+Appendix Table A1 reports all five methods at the 80 micrometre separation, by threshold and physical axial offset. The new Figure 6(b) is the specified noiseless 80 micrometre pair at +11.848 micrometre axial offset, rather than a selected noise realization. Both UPM methods pass the full detector, with residual lateral errors. The failed noiseless same-depth 120 micrometre pair remains visible in panel (c). Panel (f) shows the primary-convention threshold sweep. The full curve and both convention breakdowns remain available in the tables.
+
+The CPU figure builder independently rescores the bundled profiles, checks the saved CSV files and regenerates the table in `results/paper_figures/simus_sensitivity/simus_sensitivity_table.tex`. That TeX file is the exact table included in both Overleaf projects. The revised PDF and PNG of Figure 6 are also committed in `paper/figures/`.
 
 The runner saves `protocol.json`, `simulator.json`, `single_target_scores.csv`, `pair_scores.csv`, `separation_summary.csv`, `summary.json` and compact plotting profiles. Direct two-target SIMUS calls check linear superposition for two geometries (relative complex-field differences below 2e-6). Generated RF and cached beamformed bases are not distributed. A matching output directory resumes the calculation; the protocol must match. The reference tables retain all failures, including nonmonotonic UPM pair success. This is a sparse point-target validation of our reconstruction and detector, not the full optimized receive-UPM pipeline.
 

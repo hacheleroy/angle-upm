@@ -53,11 +53,11 @@
     "6": {
       "pdf": {
         "file": "fig_simus_validation.pdf",
-        "sha256": "4903ad73a7daa7a2dee5d673511bde77787bd7d40308200ccb00fae04f9978fe"
+        "sha256": "f569fc4f4eda46b3580ac88e1e9ae300d92b77791459bf838ca445ef3b60d97a"
       },
       "png": {
         "file": "fig_simus_validation.png",
-        "sha256": "5bc0a89e3b8bf65fd4bdcae1f667d9767996930d3dfec82149e3b759a72705fd"
+        "sha256": "073c7583cea687186a041250bc242faa4e6ba0af6f3cf538208d1966c8cad99a"
       }
     },
     "7": {
@@ -345,6 +345,99 @@
         "auc": 0.48695607894678977,
         "signed_cnr": 0.6582080946289823
       }
+    },
+    "simus_sensitivity": {
+      "rescored_cases": 6400,
+      "all_40_primary_counts_match": true,
+      "angle_80_threshold_counts": [
+        0,
+        11,
+        23,
+        17,
+        1
+      ],
+      "angle_80_axial_counts": [
+        0,
+        8,
+        8,
+        7
+      ],
+      "successful_example": {
+        "pd": {
+          "detected_peaks": 1,
+          "matched_targets": 0,
+          "false_peaks": 1,
+          "wrong_direction_peaks": 0,
+          "localization_tolerance_um": 20.0,
+          "localization_mae_um": null,
+          "localization_max_error_um": null,
+          "valley_fraction": null,
+          "correctly_separated": false,
+          "peak_positions_um": [
+            -1.0000000000017049
+          ]
+        },
+        "rx": {
+          "detected_peaks": 2,
+          "matched_targets": 2,
+          "false_peaks": 0,
+          "wrong_direction_peaks": 0,
+          "localization_tolerance_um": 20.0,
+          "localization_mae_um": 9.000000000000114,
+          "localization_max_error_um": 9.000000000001794,
+          "valley_fraction": -0.15092009593073807,
+          "correctly_separated": true,
+          "peak_positions_um": [
+            -31.000000000001567,
+            30.999999999998206
+          ]
+        },
+        "ang": {
+          "detected_peaks": 2,
+          "matched_targets": 2,
+          "false_peaks": 0,
+          "wrong_direction_peaks": 0,
+          "localization_tolerance_um": 20.0,
+          "localization_mae_um": 10.00000000000003,
+          "localization_max_error_um": 15.000000000001723,
+          "valley_fraction": -0.28262272011144873,
+          "correctly_separated": true,
+          "peak_positions_um": [
+            -35.00000000000166,
+            24.999999999998277
+          ]
+        },
+        "rx_rs": {
+          "detected_peaks": 2,
+          "matched_targets": 2,
+          "false_peaks": 0,
+          "wrong_direction_peaks": 0,
+          "localization_tolerance_um": 20.0,
+          "localization_mae_um": 8.00000000000009,
+          "localization_max_error_um": 8.999999999998433,
+          "valley_fraction": -0.07771131233535725,
+          "correctly_separated": true,
+          "peak_positions_um": [
+            -31.000000000001567,
+            32.99999999999825
+          ]
+        },
+        "ang_rs": {
+          "detected_peaks": 2,
+          "matched_targets": 2,
+          "false_peaks": 0,
+          "wrong_direction_peaks": 0,
+          "localization_tolerance_um": 20.0,
+          "localization_mae_um": 9.000000000000059,
+          "localization_max_error_um": 12.999999999998312,
+          "valley_fraction": -0.036291611730194274,
+          "correctly_separated": true,
+          "peak_positions_um": [
+            -27.000000000001688,
+            34.999999999998195
+          ]
+        }
+      }
     }
   },
   "derived_inputs_sha256": "fdc678812cbb53a3c26eda5385e4955f2df0b91d239bb6b68ec70f18126570ca",
@@ -366,6 +459,12 @@
     "reference_results/simus_validation/simulator.json": "b920a824a824052722ddaecb6dd54f146b5d60f1de7676eaac8eb2ccfb7f2cec",
     "reference_results/simus_validation/single_target_scores.csv": "3978e0cbcd755cfae0abfc7a500401fce41acd455648a700748fdc4b82b1d765",
     "reference_results/simus_validation/summary.json": "1138b6738d30620ac9fbc92c20523ae803c65a48b2ab62e8866cc17f263f8da5",
+    "reference_results/simus_sensitivity/axial_offset_summary.csv": "be7a6f70c4d16917d6790535a2eae9ca0841579dd870e1316772bd55bfbbe476",
+    "reference_results/simus_sensitivity/profile_inputs.npz": "7b73737a3428fec8fa30db89a3bfc09c2a17e964d9cbe2a8d59e01ff471ae4f6",
+    "reference_results/simus_sensitivity/settings.json": "48cb61232a808dc3bbf6f78b28724e3fad8908e41254076e0a3ccceab562f37a",
+    "reference_results/simus_sensitivity/simus_sensitivity_table.tex": "a884d6f51b6278f35ab28a796ac028c8daf1edee0302efc74aa780632b26a444",
+    "reference_results/simus_sensitivity/threshold_scores.csv": "30c559a9d3a1229d7ea2869a525f8fa238c6ae44a690337b4ebd6a5fb148aa1b",
+    "reference_results/simus_sensitivity/threshold_summary.csv": "f09714d8372500c5f4d9289ceedf80df0222dbb948f280039db66f68247acc19",
     "reference_results/existing_synthetic_truth/figure_inputs.npz": "7f3891107aee7e61566004e5b40ef7454caccd724970d5f002dd1100f01c2443",
     "reference_results/existing_synthetic_truth/scores.csv": "c3d59087380491c7f2d151ed313329a89a723bd8dad8a4bb7a65ef5810a3ef8d",
     "reference_results/existing_synthetic_truth/summary.json": "fbb6201f7f7d424ce979997e381cd504ac73e41c15fa147132cfae856f572f5c",

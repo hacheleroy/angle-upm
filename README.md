@@ -38,7 +38,7 @@ python -m pip install -r requirements-validation.txt
 python scripts/validate_simus_targets.py --out results/simus_validation
 ```
 
-The saved reference results include the full separation curve, unmatched peaks, unequal amplitudes and both UPM phase-product conventions. The pair detector is applied before matching to target coordinates. The results show conditional close-pair separation, with failures at larger spacings; they do not establish a universal resolution limit. The original `make_synthetic.py` example is a separate legacy direction check.
+The saved reference results include the full separation curve, unmatched peaks, unequal amplitudes and both UPM phase-product conventions. The pair detector is applied before matching to target coordinates. The [revised Figure 6](paper/figures/fig_simus_validation.pdf) shows successful and failed pairs, the full separation curve and detector sensitivity. Appendix Table A1 reports thresholds and axial offsets for both phase-product conventions. Run `python scripts/analyze_simus_sensitivity.py` to regenerate that analysis directly from the bundled derived profiles. The results show conditional close-pair separation, with failures at larger spacings; they do not establish a universal resolution limit. The original `make_synthetic.py` example is a separate legacy direction check.
 
 The longer mouse comparison uses contiguous fourfold recordings, fixed block filtering and calibration, and complex lag-one sums for conventional color Doppler. Its commands and figure sources are in [REPRODUCE.md](REPRODUCE.md).
 

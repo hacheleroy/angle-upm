@@ -26,6 +26,7 @@ sys.path.insert(0, str(ROOT / "src"))
 import prepare_submission_figures as plots
 import plot_simus_validation as simus_plots
 import plot_mouse_accumulation as accumulation_plots
+import analyze_simus_sensitivity as sensitivity_analysis
 from angle_upm.core import upm_phase_sums
 
 THEORY_COLORS = {"rx": "#1F4E79", "a18": "#C0504D", "a14": "#E69F00", "a4": "#6B8E23"}
@@ -134,6 +135,8 @@ def main():
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8, "axes.labelsize": 8, "pdf.fonttype": 42, "ps.fonttype": 42})
     listing_checks = listing(args.out)
     summary = theory(theory_dir, args.out)
+    sensitivity_checks=sensitivity_analysis.write_analysis(ROOT/'reference_results/simus_sensitivity',
+                                                         args.out/'simus_sensitivity',verify=True)
     with np.load(ROOT / "reference_results/presentation/presentation_inputs.npz") as saved:
         data = {key: saved[key] for key in saved.files}
     rows = plots.read_csv(ROOT / "reference_results/ulm_window_replication/fixed_mask_scores.csv")
@@ -145,6 +148,7 @@ def main():
         "noise_at_30_db": plots.noise(plots.read_csv(ROOT / "reference_results/angle_upm_noise/noise_sweep.csv"), args.out),
         "simus_validation": simus_plots.make_figure(ROOT / 'reference_results/simus_validation',args.out),
         "mouse_accumulation": accumulation_plots.make_figure(ROOT / 'reference_results/mouse_accumulation',args.out),
+        "simus_sensitivity": sensitivity_checks,
     }
     names = ("fig01_listing", "fig02_gate", "fig03_width", "fig04_robustness", "fig_synthetic_direction", "fig_simus_validation",
              "fig_mbtrace_matched", "fig_steering_span_paper", "fig_ulm43_matched_maps", "fig_mouse_accumulation", "fig_noise_matched_width")
@@ -159,7 +163,7 @@ def main():
                   ROOT / "reference_results/ulm_window_replication/paired_gap_changes.csv",
                   ROOT / "reference_results/angle_upm_noise/noise_sweep.csv",
                   ROOT / "reference_results/angle_upm_noise/settings.json")}}
-    for directory in ('simus_validation', 'existing_synthetic_truth', 'mouse_accumulation'):
+    for directory in ('simus_validation', 'simus_sensitivity', 'existing_synthetic_truth', 'mouse_accumulation'):
         for path in sorted((ROOT / 'reference_results' / directory).iterdir()):
             if path.is_file():
                 report['source_tables'][path.relative_to(ROOT).as_posix()]=sha256(path)
