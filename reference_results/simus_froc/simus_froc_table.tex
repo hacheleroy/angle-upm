@@ -1,0 +1,29 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Leave-one-noise-field-out threshold selection for equal-amplitude SIMUS pairs separated by \SI{80}{\micro\metre}. In each fold, one height/prominence pair maximizes the resolved-pair count on the other seven noise fields under the stated mean false-response budget. False responses include unmatched and wrong-direction peaks in the full \SI{1.2}{mm} profile. Columns report held-out outcomes pooled over all eight folds (32 conditions); the training budget is not imposed on the held-out data. Resolved pairs meet the localization and valley criteria but may have additional responses; complete pairs additionally have no false responses. All folds use the same four geometries. arXiv and RS denote the two product conventions, not different receive-UPM software pipelines.}
+\label{tab:simus-froc}
+\begin{tabular}{llrrrr}
+\toprule
+Budget & Method & Targets & Resolved & Complete & Mean false\\
+\midrule
+0 & Doppler power & 0/64 & 0/32 & 0/32 & 0.000\\
+0 & Receive, arXiv & 0/64 & 0/32 & 0/32 & 0.000\\
+0 & Angle, arXiv & 0/64 & 0/32 & 0/32 & 0.000\\
+0 & Receive, RS & 0/64 & 0/32 & 0/32 & 0.000\\
+0 & Angle, RS & 0/64 & 0/32 & 0/32 & 0.000\\
+\midrule
+0.25 & Doppler power & 0/64 & 0/32 & 0/32 & 0.000\\
+0.25 & Receive, arXiv & 0/64 & 0/32 & 0/32 & 0.000\\
+0.25 & Angle, arXiv & 29/64 & 5/32 & 5/32 & 0.250\\
+0.25 & Receive, RS & 0/64 & 0/32 & 0/32 & 0.000\\
+0.25 & Angle, RS & 16/64 & 1/32 & 1/32 & 0.281\\
+\midrule
+0.5 & Doppler power & 0/64 & 0/32 & 0/32 & 0.000\\
+0.5 & Receive, arXiv & 11/64 & 0/32 & 0/32 & 0.500\\
+0.5 & Angle, arXiv & 44/64 & 20/32 & 20/32 & 0.375\\
+0.5 & Receive, RS & 3/64 & 0/32 & 0/32 & 0.344\\
+0.5 & Angle, RS & 37/64 & 13/32 & 13/32 & 0.531\\
+\bottomrule
+\end{tabular}
+\end{table}

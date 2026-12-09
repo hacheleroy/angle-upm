@@ -110,10 +110,10 @@ def calculate(reference):
 
 def table_tex(threshold, axial):
     lines = [r'\begin{table}[H]', r'\centering', r'\small',
-        r'\caption{Complete correct-pair counts for equal-amplitude SIMUS targets separated laterally by \SI{80}{\micro\metre}. (a) Detector sensitivity across four physical axial offsets and eight noise realizations (32 conditions). The factor multiplies both peak height $h$ and prominence $p$; the displayed thresholds are for UPM, and PD uses $2h$ and $2p$. (b) Axial-offset breakdown at the manuscript thresholds (factor 1), with eight noise realizations per offset. Rx and Angle denote our receive- and angle-domain implementations; 25 and 26 denote the 2025 and 2026 phase-product conventions. These are paired, post hoc sensitivity checks on the same simulated data.}',
+        r'\caption{Complete correct-pair counts for equal-amplitude SIMUS targets separated laterally by \SI{80}{\micro\metre}. (a) Detector sensitivity across four physical axial offsets and eight noise realizations (32 conditions). The factor multiplies both peak height $h$ and prominence $p$; the displayed thresholds are for UPM, and PD uses $2h$ and $2p$. (b) Axial-offset breakdown at the manuscript thresholds (factor 1), with eight noise realizations per offset. Rx and Angle denote our receive- and angle-domain implementations; A and R denote arXiv:2505.21384v3 and Research Square doi:10.21203/rs.3.rs-9488223/v1. These are paired, post hoc sensitivity checks on the same simulated data.}',
         r'\label{tab:simus-sensitivity}', r'\begin{tabular}{rrrrrrrr}', r'\toprule',
         r'\multicolumn{8}{l}{(a) Threshold sensitivity}\\',
-        r'Factor & $h$ & $p$ & PD & Rx 25 & Angle 25 & Rx 26 & Angle 26\\', r'\midrule']
+        r'Factor & $h$ & $p$ & PD & Rx A & Angle A & Rx R & Angle R\\', r'\midrule']
     for factor in FACTORS:
         items = [next(r for r in threshold if r['separation_um'] == 80 and r['method'] == method
                       and r['threshold_factor'] == factor) for method in METHODS]
@@ -124,7 +124,7 @@ def table_tex(threshold, axial):
         lines.append(' & '.join(cells) + r'\\')
     lines += [r'\bottomrule', r'\end{tabular}', r'\par\medskip', r'\begin{tabular}{rrrrrr}', r'\toprule',
         r'\multicolumn{6}{l}{(b) Axial-offset dependence at factor 1}\\',
-        r'Offset ($\mu$m) & PD & Rx 25 & Angle 25 & Rx 26 & Angle 26\\', r'\midrule']
+        r'Offset ($\mu$m) & PD & Rx A & Angle A & Rx R & Angle R\\', r'\midrule']
     for phase in range(4):
         items = [next(r for r in axial if r['separation_um'] == 80 and r['method'] == method and r['phase_index'] == phase)
                  for method in METHODS]

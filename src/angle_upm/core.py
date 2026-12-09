@@ -9,7 +9,8 @@ Given a reference field U and a null field Z, the three UPM fields are
 
     S_zm = Z,   S_dc1 = Z + c U,   S_dc2 = -Z + c U.
 
-The phase sums follow the Methods of Kou et al. (arXiv:2505.21384):
+The phase sums follow the Methods of Kou et al. (arXiv:2505.21384v3,
+16 March 2026; this product ordering is already present in v1, 27 May 2025):
 
     P1 = sum_n arg(S_dc1^n (-S_dc2^{n+1})^*)
     P2 = sum_n arg(S_dc2^n (-S_dc1^{n+1})^*)

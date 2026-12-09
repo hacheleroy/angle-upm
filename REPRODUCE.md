@@ -11,7 +11,7 @@ python -m pip install -r requirements-figures.txt
 python paper/reproduce_figures.py
 ```
 
-The output directory is `results/paper_figures`; use `--out /another/directory` to change it. All eleven PDF/PNG figure pairs are generated without LaTeX, a GPU, raw channel recordings or a separate download. The model is recalculated for Figures 2-4. The empirical figures are redrawn from compact derived inputs in `reference_results/presentation`, `reference_results/simus_validation` and `reference_results/mouse_accumulation`. Those inputs are the output of beamforming and temporal filtering, not raw data. Rebuilding the figures and repeating the full RF/IQ reconstruction are separate stages.
+The output directory is `results/paper_figures`; use `--out /another/directory` to change it. All twelve PDF/PNG figure pairs are generated without LaTeX, a GPU, raw channel recordings or a separate download. The model is recalculated for Figures 2-4. The empirical figures are redrawn from compact derived inputs in `reference_results/presentation`, `reference_results/simus_validation` and `reference_results/mouse_accumulation`. Those inputs are the output of beamforming and temporal filtering, not raw data. Rebuilding the figures and repeating the full RF/IQ reconstruction are separate stages.
 
 | Figure | Output stem | Source and validation |
 | --- | --- | --- |
@@ -21,11 +21,12 @@ The output directory is `results/paper_figures`; use `--out /another/directory` 
 | 4 | `fig04_robustness` | Recomputed phase error, lateral motion and pair imbalance data. |
 | 5 | `fig_synthetic_direction` | Saved synthetic maps and three-row profiles; common UPM color limits and positive flow toward the probe. |
 | 6 | `fig_simus_validation` | Independent PyMUST SIMUS RF; isolated target, successful 80 micrometre pair, failed same-depth 120 micrometre pair, full detection/unmatched-peak curves and threshold sensitivity. Source profiles and checks in `reference_results/simus_validation` and `reference_results/simus_sensitivity`. |
-| 7 | `fig_mbtrace_matched` | Saved MBTrace maps and profiles; the plotted profiles are checked against `reference_results/mbtrace-matched-profile.dat`. |
-| 8 | `fig_steering_span_paper` | Absolute scores from `fixed_mask_scores.csv`; calculated gap changes must agree with `paired_gap_changes.csv`. |
-| 9 | `fig_ulm43_matched_maps` | Original mouse 43 window beginning at frame 60,000. Panel (a) uses the same three transmits as UPM (-11, 0, +11 degrees), with Kasai velocity `c0 * frame_rate * phase / (4*pi*fc)` and the three-transmit PD > -25 dB display mask. UPM maps are unmasked. Scoring retains the fixed nine-angle PD masks and phase reference; map CNR/AUC must agree with the saved table. |
-| 10 | `fig_mouse_accumulation` | Contiguous 1x/4x recordings in mice 43 and 45, fixed display settings and initial full-angle PD scoring masks. `reference_results/mouse_accumulation` contains all three prefix durations and validates annotated metrics. |
-| 11 | `fig_noise_matched_width` | `reference_results/angle_upm_noise/noise_sweep.csv`, with simulation settings in the adjacent JSON file. The nominal noiseless width is fixed. |
+| 7 | `fig_simus_froc` | Equal-amplitude SIMUS profiles; resolved-pair/false-response envelopes and held-out noise selection under both phase-product conventions. All thresholds and Appendix Table A2 in `reference_results/simus_froc`. |
+| 8 | `fig_mbtrace_matched` | Saved MBTrace maps and profiles; the plotted profiles are checked against `reference_results/mbtrace-matched-profile.dat`. |
+| 9 | `fig_steering_span_paper` | Absolute scores from `fixed_mask_scores.csv`; calculated gap changes must agree with `paired_gap_changes.csv`. |
+| 10 | `fig_ulm43_matched_maps` | Original mouse 43 window beginning at frame 60,000. Panel (a) uses the same three transmits as UPM (-11, 0, +11 degrees), with Kasai velocity `c0 * frame_rate * phase / (4*pi*fc)` and the three-transmit PD > -25 dB display mask. UPM maps are unmasked. Scoring retains the fixed nine-angle PD masks and phase reference; map CNR/AUC must agree with the saved table. |
+| 11 | `fig_mouse_accumulation` | Contiguous 1x/4x recordings in mice 43 and 45, fixed display settings and initial full-angle PD scoring masks. `reference_results/mouse_accumulation` contains all three prefix durations and validates annotated metrics. |
+| 12 | `fig_noise_matched_width` | `reference_results/angle_upm_noise/noise_sweep.csv`, with simulation settings in the adjacent JSON file. The nominal noiseless width is fixed. |
 
 `figure_manifest.json` records every figure hash, package versions, input-table hashes, the compact input hash and numerical checks. PDF creation timestamps are suppressed. The original map/statistical figures are drawn by `scripts/prepare_submission_figures.py`; `plot_simus_validation.py` and `plot_mouse_accumulation.py` draw the two additional validation figures. The build script also regenerates the theory panels and listing. The reference manifest records the files used for the manuscript. Font/rendering differences between platforms may affect file hashes; the numerical comparisons are checked independently of image hashes.
 
@@ -97,8 +98,8 @@ The reported GPU runs used CuPy 14.2.0 and mach-beamform 0.1.3. The noise sweep 
 | --- | --- |
 | Point-target width and robustness (figures 2–4) | `python paper/make_fig_data.py`; tables in `paper/data/` |
 | Synthetic flow direction (figure 5) | Synthetic GPU run above; `reference_results/synthetic_gpu/summary.json` |
-| Matched-width MBTrace comparison (figure 7) | MBTrace run above; `reference_results/mbtrace_cal/summary.json` and `reference_results/mbtrace-matched-profile.dat` |
-| ULMShare steering-span comparison (figure 8) | Window replication and plotting commands above; `reference_results/ulm_window_replication/paired_gap_changes.csv` |
+| Matched-width MBTrace comparison (figure 8) | MBTrace run above; `reference_results/mbtrace_cal/summary.json` and `reference_results/mbtrace-matched-profile.dat` |
+| ULMShare steering-span comparison (figure 9) | Window replication and plotting commands above; `reference_results/ulm_window_replication/paired_gap_changes.csv` |
 | Background threshold sensitivity | `scripts/score_background_sensitivity.py`; `reference_results/ulm_background_sensitivity.csv` |
 | Beamformer and wrap diagnostics | `scripts/validate_mach_angle_upm.py`; `reference_results/mach_mbtrace_wrap_products/` |
 | Matched-width noise sweep | `scripts/run_angle_upm_noise.py`; `reference_results/angle_upm_noise/noise_sweep.csv` |
@@ -120,7 +121,7 @@ The acquisition uses 128 elements (100 micrometre pitch, 80 micrometre width), 1
 
 Pairs have 40, 80, 120, 160, 240, 320, 480 or 640 micrometre lateral separation and amplitude ratio 1 or 0.5. Four physical axial offsets (0, +11.848, -23.696 and -11.848 micrometres) vary the relative echo phase. These are not complex reflection coefficients. Each has a noiseless case and eight channel-noise realizations, seeded with 20261209 plus the realization index. White real RF-noise RMS is 2% of the noiseless isolated-target RF peak. Identical noise fields are reused for paired comparisons. The main figure's 32 conditions are four offsets by eight noise fields, not 32 independent experimental replications.
 
-Peaks are found before truth matching. PD uses isolated-target peak-power normalization (height 0.20, prominence 0.10). Direction-aligned UPM uses `2*pi*(frames-1)` normalization (height 0.10, prominence 0.05). Minimum peak distance is 20 micrometres. Matching is one-to-one with tolerance `min(20 micrometres, separation/4)`. A complete correct pair needs both targets, an intervening valley no greater than half the weaker peak, and no unmatched or wrong-direction peaks anywhere in the 1.2 mm scoring region. A merged central peak counts as unmatched. Primary results use the 2025 convention; `_rs` columns use the alternative 2026 ordering.
+Peaks are found before truth matching. PD uses isolated-target peak-power normalization (height 0.20, prominence 0.10). Direction-aligned UPM uses `2*pi*(frames-1)` normalization (height 0.10, prominence 0.05). Minimum peak distance is 20 micrometres. Matching is one-to-one with tolerance `min(20 micrometres, separation/4)`. A complete correct pair needs both targets, an intervening valley no greater than half the weaker peak, and no unmatched or wrong-direction peaks anywhere in the 1.2 mm scoring region. A merged central peak counts as unmatched. Primary results use arXiv:2505.21384v3 (16 March 2026; the same ordering is present in v1, 27 May 2025); `_rs` columns use doi:10.21203/rs.3.rs-9488223/v1. Historical CSV method identifiers remain unchanged.
 
 ### Detector and axial-offset sensitivity (Figure 6 and Appendix Table A1)
 
@@ -146,7 +147,26 @@ The runner saves `protocol.json`, `simulator.json`, `single_target_scores.csv`, 
 
 `score_existing_synthetic.py` reanalyzes saved profiles and the original `results/synthetic/rf.json` coordinates. That legacy data came from the original in-house model and are clearly distinguished from SIMUS results. Its outputs are in `reference_results/existing_synthetic_truth`.
 
-## Longer contiguous mouse accumulation (Figure 10)
+## Detection versus false responses (Figure 7 and Appendix Table A2)
+
+```bash
+python scripts/analyze_simus_froc.py
+python scripts/plot_simus_froc.py --out results/paper_figures
+```
+
+This CPU analysis reuses `reference_results/simus_sensitivity/profile_inputs.npz`; no new RF is generated. It crosses 105 height values with 16 prominence values (1,680 detectors per method, 2,150,400 profile/detector scores in total). Height and prominence vary separately. PD thresholds are twice the UPM values, with ranges extending to a no-detection setting. The minimum peak spacing, one-to-one assignment, localization tolerance, valley test and full 1.2 mm scoring region are unchanged.
+
+False responses are unmatched positive peaks plus all wrong-direction peaks. They are counted per lateral profile, not per background pixel. A resolved pair meets both localization matches and the valley criterion, while additional responses are counted separately. A complete pair also has no false responses, exactly as in the primary analysis. Target recall, resolved-pair fraction and complete-pair fraction are all retained.
+
+The compressed `operating_points.csv.gz` contains all 75,600 subset/method/detector aggregate outcomes (all eight spacings and their pooled subset). `budget_envelopes.csv` selects the detector with most resolved pairs at each mean false budget, breaking ties by more matched targets, fewer false responses, higher height and then higher prominence. These are post hoc envelopes, not independently validated operating points. Each point uses one detector across every condition in its subset.
+
+`heldout_thresholds.csv` records each threshold chosen using seven noise fields and tested on the eighth; `heldout_summary.csv` pools all eight folds. Budgets 0, 0.125, 0.25, 0.5, 1, 2 and 4 are imposed on training data only. The observed held-out false counts can exceed them. All four physical axial offsets remain present in every fold: geometry, simulation assumptions and amplitude are not independently validated. No confidence intervals over independent biological replicates are inferred. Both conventions receive the same threshold search and selection rules.
+
+At the 0.5 training budget, held-out complete-pair counts at 80 micrometres are 20/32 (Angle, arXiv) and 13/32 (Angle, RS), with mean false responses 0.375 and 0.531; the other methods recover no pairs. Pooled across separations, the resolved-pair counts are 178/256 and 153/256 for Angle, 136/256 under either receive convention, and 160/256 for Doppler power. Requiring zero additional responses per successful pair changes the Angle counts to 129/256 and 109/256; Doppler power stays at 160/256. At lower false budgets, Doppler power has the better pooled trade-off. These results do not support a general superiority claim.
+
+The script verifies the cached scorer against all 6,400 original detector/profile settings. Unit tests also compare random height/prominence pairs against the public peak scorer and check exclusion of held-out data from threshold selection. The CPU figure builder repeats and verifies all FROC outputs, regenerates Table A2, and records their hashes in the figure manifest. `paper/figures/fig_simus_froc.pdf` and `.png` are the manuscript figure.
+
+## Longer contiguous mouse accumulation (Figure 11)
 
 Install the data readers in addition to the GPU requirements:
 
@@ -173,4 +193,4 @@ python scripts/plot_mouse_accumulation.py --out results/paper_figures
 
 The scoring references are the original full-angle runs `results/ulm43_1200` and `results/ulm45_replication/reference` generated above; the short-window reconstructions are not regenerated as new scoring masks. There are nine angles in the mouse 43 reference and seven in mouse 45. The new prefix files store PD power, the complex lag-one sum and all UPM sums. The argument of the accumulated complex correlation supplies CFI; wrapped phase images are never averaged. The number of pairs excludes boundaries between temporal-filter blocks (1,196/4,784 for mouse 43 and 1,292/5,168 for mouse 45).
 
-All three durations per animal are retained in the compact inputs and score table. Figure 10 shows the first quarter and full length. PD is divided by frame count and displayed relative to a common longest-prefix peak mean power within each animal; the CFI display mask is -25 dB using that reference. All velocity panels use +/-37 mm/s. UPM is divided by `2*pi*n_pairs`, shown unmasked at +/-0.03, positive toward the probe. No spatial smoothing is applied. Phase calibration is fitted to the first quarter and frozen. The scores retain the original full-angle masks (> -20 dB flow, < -35 dB background) and phase reference, and remain internally defined diagnostic comparisons, not vessel truth.
+All three durations per animal are retained in the compact inputs and score table. Figure 11 shows the first quarter and full length. PD is divided by frame count and displayed relative to a common longest-prefix peak mean power within each animal; the CFI display mask is -25 dB using that reference. All velocity panels use +/-37 mm/s. UPM is divided by `2*pi*n_pairs`, shown unmasked at +/-0.03, positive toward the probe. No spatial smoothing is applied. Phase calibration is fitted to the first quarter and frozen. The scores retain the original full-angle masks (> -20 dB flow, < -35 dB background) and phase reference, and remain internally defined diagnostic comparisons, not vessel truth.
