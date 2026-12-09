@@ -150,7 +150,7 @@
     "synthetic": {
       "receive_c": 0.32,
       "angle_c": 0.0526,
-      "n_pairs": 39.0,
+      "n_pairs": 39,
       "shared_upm_limit": 0.6000000238418579,
       "profile_depths_mm": [
         10.900000000000002,
@@ -160,7 +160,7 @@
     },
     "mbtrace": {
       "frames": 400,
-      "n_pairs": 399.0,
+      "n_pairs": 399,
       "profile_depths_mm": [
         9.751479289940828,
         9.852071005917159,
@@ -171,7 +171,7 @@
     "noise_at_30_db": {
       "Receive": {
         "center_correct": 0.8209228515625,
-        "off_gate_any": 0.0,
+        "off_gate_any": 0,
         "width_at_p_correct_half_um": 6.149112516708103
       },
       "Angle +/-4 deg": {
@@ -181,12 +181,12 @@
       },
       "Angle +/-11 deg": {
         "center_correct": 0.8079833984375,
-        "off_gate_any": 0.0,
+        "off_gate_any": 0,
         "width_at_p_correct_half_um": 6.055647615679796
       },
       "Angle +/-18 deg": {
         "center_correct": 0.826416015625,
-        "off_gate_any": 0.0,
+        "off_gate_any": 0,
         "width_at_p_correct_half_um": 6.148401644738712
       }
     }
@@ -198,10 +198,10 @@
     "matplotlib": "3.11.2"
   },
   "source_tables": {
-    "reference_results/mbtrace-matched-profile.dat": "9caed41048dec9bbe395874d2c054457a62858e9d5d5294859de7dbeed2181d2",
-    "reference_results/ulm_window_replication/fixed_mask_scores.csv": "c1182e3fe414b2b8b45cf7b940def922689ae48f7302488032a53db3d7a38fb9",
-    "reference_results/ulm_window_replication/paired_gap_changes.csv": "5841c5507a18bd793c543d2ec37ca8dba32fb0c754e88e21b8bd93e9b1d33375",
-    "reference_results/angle_upm_noise/noise_sweep.csv": "de097d78e5b6930daeded447989b19b0b751a4f6c726234bdc869271e0400612",
+    "reference_results/mbtrace-matched-profile.dat": "0204724604ca7f375741b2ead5dc8b64eb7ee9e84989ad421cecc92fdf9ec5f2",
+    "reference_results/ulm_window_replication/fixed_mask_scores.csv": "a428c366d43d89c0d01a6822e6437852aca4117e5e8ca537f8433edc311d5171",
+    "reference_results/ulm_window_replication/paired_gap_changes.csv": "26342d78f10b36e08e84df009648a0559c2d50562768e69cb167825a60d69544",
+    "reference_results/angle_upm_noise/noise_sweep.csv": "15f2d39db051c210bf1975da9098f37a9391dc44d4e4b735869afc6d71c93c07",
     "reference_results/angle_upm_noise/settings.json": "a2927c42ce907efdba7c9453c25c5893165219490c46b1f1aebf3d90e17ef9e0"
   }
 }
