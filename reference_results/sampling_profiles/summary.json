@@ -1,0 +1,189 @@
+{
+  "summary": [
+    {
+      "run": "ulm43_1200",
+      "method": "rx",
+      "coarse_phase_auc_range": [
+        0.4332256195181362,
+        0.48130395921935315
+      ],
+      "native_2um_auc": 0.4555452643572039,
+      "signed_cell_average_auc": 0.42546138508834824,
+      "signed_cell_average_cnr": 0.6127650475531526,
+      "flow_cells": 1802,
+      "background_cells": 113
+    },
+    {
+      "run": "ulm43_1200",
+      "method": "ang",
+      "coarse_phase_auc_range": [
+        0.38498521799770163,
+        0.4868533487865008
+      ],
+      "native_2um_auc": 0.43229931344720224,
+      "signed_cell_average_auc": 0.4188414053215208,
+      "signed_cell_average_cnr": 0.3223460558145821,
+      "flow_cells": 1802,
+      "background_cells": 113
+    },
+    {
+      "run": "ulm43_1200",
+      "method": "angcal",
+      "coarse_phase_auc_range": [
+        0.380280514276173,
+        0.45171048883737835
+      ],
+      "native_2um_auc": 0.42133489829393106,
+      "signed_cell_average_auc": 0.42656635203755905,
+      "signed_cell_average_cnr": 0.3468384632003872,
+      "flow_cells": 1802,
+      "background_cells": 113
+    },
+    {
+      "run": "ulm43_pair_2.8",
+      "method": "rx",
+      "coarse_phase_auc_range": [
+        0.42749459524381456,
+        0.4807110257026183
+      ],
+      "native_2um_auc": 0.45202695171751145,
+      "signed_cell_average_auc": 0.439048762911362,
+      "signed_cell_average_cnr": 0.5547920780038367,
+      "flow_cells": 1810,
+      "background_cells": 115
+    },
+    {
+      "run": "ulm43_pair_2.8",
+      "method": "ang",
+      "coarse_phase_auc_range": [
+        0.33155897189526784,
+        0.42671631035311075
+      ],
+      "native_2um_auc": 0.37073110737448955,
+      "signed_cell_average_auc": 0.2906365601729522,
+      "signed_cell_average_cnr": 0.09000716574912862,
+      "flow_cells": 1810,
+      "background_cells": 115
+    },
+    {
+      "run": "ulm43_pair_2.8",
+      "method": "angcal",
+      "coarse_phase_auc_range": [
+        0.32547681960124913,
+        0.4159212106653855
+      ],
+      "native_2um_auc": 0.36639481143406194,
+      "signed_cell_average_auc": 0.2960317079029546,
+      "signed_cell_average_cnr": 0.10441687214364916,
+      "flow_cells": 1810,
+      "background_cells": 115
+    },
+    {
+      "run": "ulm43_pair_11_iqplain",
+      "method": "rx",
+      "coarse_phase_auc_range": [
+        0.43571462887340856,
+        0.4862022579870286
+      ],
+      "native_2um_auc": 0.46340446793178,
+      "signed_cell_average_auc": 0.43711265914004327,
+      "signed_cell_average_cnr": 0.509708401800036,
+      "flow_cells": 1810,
+      "background_cells": 115
+    },
+    {
+      "run": "ulm43_pair_11_iqplain",
+      "method": "ang",
+      "coarse_phase_auc_range": [
+        0.43544559212106654,
+        0.4916742733605573
+      ],
+      "native_2um_auc": 0.4609074465529666,
+      "signed_cell_average_auc": 0.41988469853471055,
+      "signed_cell_average_cnr": 0.4755541681904566,
+      "flow_cells": 1810,
+      "background_cells": 115
+    },
+    {
+      "run": "ulm43_pair_11_iqplain",
+      "method": "angcal",
+      "coarse_phase_auc_range": [
+        0.38946913283689644,
+        0.47534950756665867
+      ],
+      "native_2um_auc": 0.43737871727119865,
+      "signed_cell_average_auc": 0.4284122027384098,
+      "signed_cell_average_cnr": 0.35508753485125283,
+      "flow_cells": 1810,
+      "background_cells": 115
+    }
+  ],
+  "score_rows": 198,
+  "protocol": {
+    "runs": [
+      {
+        "index": 0,
+        "run": "ulm43_1200",
+        "angle_c": 0.1441,
+        "z_mm": [
+          9.8,
+          9.900000000000002,
+          10.000000000000002
+        ],
+        "source_sha256": "c620f272c9acade36671f7eb094d81943d9ffe91cbebfbcd426ab3840ac9c3c6",
+        "maximum_shared_coordinate_difference": {
+          "rx": 0.0,
+          "ang": 0.0,
+          "angcal": 0.0
+        }
+      },
+      {
+        "index": 1,
+        "run": "ulm43_pair_2.8",
+        "angle_c": 0.0442,
+        "z_mm": [
+          9.400000000000002,
+          9.500000000000002,
+          9.600000000000001
+        ],
+        "source_sha256": "b00b413aae63fd847eb123008277734f632925ac7d941705f1e66075c6f0fcd3",
+        "maximum_shared_coordinate_difference": {
+          "rx": 0.0,
+          "ang": 0.0,
+          "angcal": 0.0
+        }
+      },
+      {
+        "index": 2,
+        "run": "ulm43_pair_11_iqplain",
+        "angle_c": 0.1725,
+        "z_mm": [
+          9.400000000000002,
+          9.500000000000002,
+          9.600000000000001
+        ],
+        "source_sha256": "e9e8835a1d7adff5d5cd23b9932859a7503cdedfc2e5754c31df9f6253ad8f00",
+        "maximum_shared_coordinate_difference": {
+          "rx": 0.0,
+          "ang": 0.0,
+          "angcal": 0.0
+        }
+      }
+    ],
+    "reference_sha256": "c620f272c9acade36671f7eb094d81943d9ffe91cbebfbcd426ab3840ac9c3c6",
+    "reference": "fixed full-angle PD masks and Kasai direction",
+    "flow_db": -20,
+    "background_db": -35,
+    "receive_c": 0.32,
+    "native_step_um": 2,
+    "point_steps_um": [
+      2,
+      4,
+      10,
+      20
+    ],
+    "cells": "fixed 20-um cells; edge cells excluded",
+    "integration": "trapezoidal signed mean across each cell before abs/AUC; reported separately from point sampling",
+    "inference": "descriptive checks on correlated subpixels, not independent trials or vessel truth"
+  }
+}

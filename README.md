@@ -38,7 +38,10 @@ python -m pip install -r requirements-validation.txt
 python scripts/validate_simus_targets.py --out results/simus_validation
 ```
 
-The saved reference results include the full separation curve, unmatched peaks, unequal amplitudes and both UPM phase-product conventions. The pair detector is applied before matching to target coordinates. The [revised Figure 5](paper/figures/fig_simus_validation.pdf) shows successful and failed pairs, the full separation curve and detector sensitivity. Appendix Table A1 reports thresholds and axial offsets for both phase-product conventions. The [detection-versus-false-response figure](paper/figures/fig_simus_froc.pdf) and Table A2 add a two-dimensional detector sweep and leave-one-noise-field-out selection. Run `python scripts/analyze_simus_froc.py` to repeat that analysis from the same bundled profiles. Run `python scripts/analyze_simus_sensitivity.py` to regenerate that analysis directly from the bundled derived profiles. At a training budget of 0.5 false responses per profile, held-out 80 micrometre complete-pair counts were 20/32 and 13/32 for Angle-UPM under the arXiv and Research Square conventions, with observed mean false counts 0.375 and 0.531. Our receive-UPM implementation and Doppler power recovered no pairs at this training budget. The pooled ranking changes with the budget and convention. The results show conditional close-pair separation, with failures at larger spacings; they do not establish a universal resolution limit. The original `make_synthetic.py` example is a separate legacy direction check.
+The saved reference results include the full separation curve, unmatched peaks, unequal amplitudes and both UPM phase-product conventions. The pair detector is applied before matching to target coordinates. The [revised Figure 5](paper/figures/fig_simus_validation.pdf) shows successful and failed pairs, the full separation curve and detector sensitivity. Appendix Table A1 reports thresholds and axial offsets for both phase-product conventions. The [detection-versus-false-response figure](paper/figures/fig_simus_froc.pdf) and Table A2 add a two-dimensional detector sweep and leave-one-noise-field-out selection. Run `python scripts/analyze_simus_froc.py` to repeat that analysis from the same bundled profiles. Run `python scripts/analyze_simus_sensitivity.py` to regenerate that analysis directly from the bundled derived profiles. At a training budget of 0.5 false responses per profile, held-out 80 micrometre complete-pair counts were 20/32 and 13/32 for Angle-UPM under the arXiv and Research Square conventions, with observed mean false counts 0.375 and 0.531. Our receive-UPM implementation and Doppler power recovered no pairs at this training budget. The pooled ranking changes with the budget and convention. The results show conditional close-pair separation, with failures at larger spacings; they do not establish a universal resolution limit. Figure 4 uses a separate independent SIMUS scene with moving targets and static clutter.
+Its fine-grid profiles support isolated-target direction and localization; the
+120-micrometre coherent pair fails the fixed separation criterion. The original
+`make_synthetic.py` example remains a legacy smoke test and is not Figure 4 data.
 
 The longer mouse comparison uses contiguous fourfold recordings, fixed block filtering and calibration, and complex lag-one sums for conventional color Doppler. Its commands and figure sources are in [REPRODUCE.md](REPRODUCE.md).
 
@@ -54,4 +57,20 @@ The primary phase-product convention is pinned to the Methods of [arXiv:2505.213
 
 See [SUBMISSION_REVISION.md](SUBMISSION_REVISION.md) for the 10 December 2026 figure-numbering change.
 
-The focused synthetic sign audit now checks both DAS and mach on refined lateral sampling, with both product conventions and both offsets. The coarse-grid failure is retained and explained; no global sign correction is applied. A separate PD-mask core/rim analysis retains low Angle-UPM AUC in every tested core at the widest steering pair. These supporting diagnostics, their compact inputs and CPU plotting commands are documented in [REPRODUCE.md](REPRODUCE.md).
+The historical synthetic sign audit checks both DAS and mach on refined lateral sampling, with both product conventions and both offsets. The coarse-grid failure is retained and explained; no global sign correction is applied. A separate PD-mask core/rim analysis retains low Angle-UPM AUC in every tested core at the widest steering pair. These supporting diagnostics, their compact inputs and CPU plotting commands are documented in [REPRODUCE.md](REPRODUCE.md).
+
+
+The sampling follow-up compares point-grid phases and signed means over the
+original 20-micrometre cells. Saved profiles and a predeclared mouse 43 ROI
+retain the original filtering, calibration and PD scoring references. Supporting
+inputs, CPU scoring/plotting commands and full reconstruction protocols are in
+[REPRODUCE.md](REPRODUCE.md). These are internal sampling diagnostics and do not
+supply an independent vessel reference. The current Figure 4 and fresh sign
+audit use SIMUS; the earlier in-house synthetic folders are labelled historical.
+
+The current SIMUS audit passes all 24 isolated-target sign checks, with
+2-18 micrometre lateral errors. The 1-micrometre mouse43 ROI and signed
+20-micrometre cell averages retain AUC below 0.5 under the fixed PD masks;
+sampling alone does not explain the low AUC in that ROI. These results
+support explicit sampling checks while leaving vessel-detection performance
+unestablished. Both manuscript versions report these qualifications.

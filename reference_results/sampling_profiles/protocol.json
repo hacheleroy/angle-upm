@@ -1,0 +1,67 @@
+{
+  "runs": [
+    {
+      "index": 0,
+      "run": "ulm43_1200",
+      "angle_c": 0.1441,
+      "z_mm": [
+        9.8,
+        9.900000000000002,
+        10.000000000000002
+      ],
+      "source_sha256": "c620f272c9acade36671f7eb094d81943d9ffe91cbebfbcd426ab3840ac9c3c6",
+      "maximum_shared_coordinate_difference": {
+        "rx": 0.0,
+        "ang": 0.0,
+        "angcal": 0.0
+      }
+    },
+    {
+      "index": 1,
+      "run": "ulm43_pair_2.8",
+      "angle_c": 0.0442,
+      "z_mm": [
+        9.400000000000002,
+        9.500000000000002,
+        9.600000000000001
+      ],
+      "source_sha256": "b00b413aae63fd847eb123008277734f632925ac7d941705f1e66075c6f0fcd3",
+      "maximum_shared_coordinate_difference": {
+        "rx": 0.0,
+        "ang": 0.0,
+        "angcal": 0.0
+      }
+    },
+    {
+      "index": 2,
+      "run": "ulm43_pair_11_iqplain",
+      "angle_c": 0.1725,
+      "z_mm": [
+        9.400000000000002,
+        9.500000000000002,
+        9.600000000000001
+      ],
+      "source_sha256": "e9e8835a1d7adff5d5cd23b9932859a7503cdedfc2e5754c31df9f6253ad8f00",
+      "maximum_shared_coordinate_difference": {
+        "rx": 0.0,
+        "ang": 0.0,
+        "angcal": 0.0
+      }
+    }
+  ],
+  "reference_sha256": "c620f272c9acade36671f7eb094d81943d9ffe91cbebfbcd426ab3840ac9c3c6",
+  "reference": "fixed full-angle PD masks and Kasai direction",
+  "flow_db": -20,
+  "background_db": -35,
+  "receive_c": 0.32,
+  "native_step_um": 2,
+  "point_steps_um": [
+    2,
+    4,
+    10,
+    20
+  ],
+  "cells": "fixed 20-um cells; edge cells excluded",
+  "integration": "trapezoidal signed mean across each cell before abs/AUC; reported separately from point sampling",
+  "inference": "descriptive checks on correlated subpixels, not independent trials or vessel truth"
+}

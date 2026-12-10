@@ -1,4 +1,4 @@
-"""Audit the legacy synthetic sign comparison on coarse and refined lateral grids.
+"""Audit SIMUS or legacy synthetic signs on coarse and refined lateral grids.
 
 No RF is synthesized. Depths and the coarse-grid DAS clutter projector are held
 fixed. The refined grid contains the original lateral points and a 2 um lattice
@@ -66,6 +66,9 @@ def plot(out, arrays, historical):
         if historical is not None:
             values = historical['mach_upm'].reshape(len(coarse_x), len(z))
             ax.plot(coarse_x[mc], values[mc, iz], 'D', color='#7a5195', ms=4, label='mach, saved original grid')
+        elif 'mach_coarse_arxiv_0.1' in arrays:
+            values=arrays['mach_coarse_arxiv_0.1'].reshape(len(coarse_x),len(z))
+            ax.plot(coarse_x[mc],values[mc,iz],'D',color='#7a5195',ms=4,label='mach, fresh original grid')
         if 'mach_fine_arxiv_0.1' in arrays:
             values = arrays['mach_fine_arxiv_0.1'].reshape(len(x), len(z))
             ax.plot(x[m], values[m, iz], '--', color='#7a5195', label='mach, fresh refined grid')
@@ -95,8 +98,10 @@ def main():
         with np.load(args.replot/'diagnostic_maps.npz') as data:
             arrays={k:data[k] for k in data.files}
         historical_path=args.replot/'historical_coarse_maps.npz'
-        with np.load(historical_path) as data:
-            historical={k:data[k] for k in data.files}
+        historical=None
+        if historical_path.exists():
+            with np.load(historical_path) as data:
+                historical={k:data[k] for k in data.files}
         plot(args.out,arrays,historical)
         print(f'Rebuilt the saved diagnostic figure in {args.out}')
         return
@@ -109,10 +114,12 @@ def main():
     rf = np.load(args.rf, mmap_mode='r')
     n_frames = min(40, rf.shape[-1])
     if n_frames != 40 or len(meta['targets']) != 4 or any(t['vx'] != 0 for t in meta['targets']):
-        parser.error('This diagnostic is for the original 40-frame, four-target legacy RF acquisition')
+        parser.error('This diagnostic requires the specified 40-frame, four-target geometry')
     np.testing.assert_allclose([t['x0'] for t in meta['targets']],[-.8e-3,.4e-3,1.2e-3,1.32e-3],rtol=0,atol=1e-12)
     if meta['frame_rate_hz'] != 1000 or meta.get('tx_error_ns',0) != 0:
         parser.error('Use the original 1000 Hz acquisition without added transmit-delay errors')
+    if meta.get('solver')=='PyMUST SIMUS' and args.saved_comparison:
+        parser.error('Do not mix a new SIMUS acquisition with the historical legacy comparison')
     rf = rf[..., :n_frames]
     acq = Acquisition()
     if rf.shape[1:3] != (128,9):
@@ -136,6 +143,7 @@ def main():
     fine_x = np.unique(np.concatenate([coarse_x]+[
         np.arange(t-.25e-3,t+.25e-3+1e-12,args.dx_um*1e-6) for t in centers]))
     protocol = {'rf_sha256':sha256(args.rf), 'truth_sha256':sha256(args.rf.with_suffix('.json')),
+                'acoustic_source':meta.get('solver','legacy in-house fixture'),
                 'frames':n_frames, 'dx_um':args.dx_um, 'das_backend':'cupy' if xp is not np else 'numpy',
                 'coarse_grid':[40,41], 'fine_grid':[len(fine_x),len(depths)],
                 'filter':[1,40], 'filter_reference':'coarse DAS U, held fixed on refined grid',
@@ -224,7 +232,7 @@ def main():
               'predicted_ideal_gate_width_um':predicted,
               'coarse_lateral_step_um':float(np.diff(coarse_x).mean()*1e6),
               'protocol':protocol,'rows':rows,
-              'note':'Historical coarse-grid failures are retained. Fine sign checks use isolated targets only; the coherent pair is reported separately and is not treated as two resolved targets.'}
+              'note':'Coarse-grid failures are retained. Fine sign checks use isolated targets only; the coherent pair is reported separately and is not treated as two resolved targets.'}
     (args.out/'summary.json').write_text(json.dumps(report,indent=2)+'\n')
     plot(args.out,arrays,historical)
     print(json.dumps({k:v for k,v in report.items() if k not in ['rows','protocol']},indent=2),flush=True)

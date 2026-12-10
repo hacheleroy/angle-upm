@@ -1,0 +1,19 @@
+{
+  "RF_sha256": "933dab601f8436f5e2611334492964d0739e8151655fe7fc0e41a0acdd9e641e",
+  "fresh_DAS_and_mach_checked": true,
+  "isolated_target_configuration_checks": 24,
+  "all_signs_correct": true,
+  "minimum_lateral_error_um": 1.9999999999992801,
+  "maximum_lateral_error_um": 18.000000000006455,
+  "original_coarse_failures_retained": true,
+  "RF_solver": "PyMUST SIMUS",
+  "files_sha256": {
+    "diagnostic_maps.npz": "47432534c14ce155b57309f1fdbe73457c9a141015b5834d9d8ae54865284e08",
+    "direction_scores.csv": "e4a7228131101b3ccdf7220712155a3e9cebfab730dda540d2cda96e3f2067dc",
+    "fig_synthetic_sign_diagnostic.pdf": "360160e15f33639abd13962b71006971d3bcbe58344204d87f5eb2ce6dce08ca",
+    "fig_synthetic_sign_diagnostic.png": "629b190def3d2dc442913a97820ba054a21ec3f7a33325365b475ca929e98714",
+    "protocol.json": "cb45cdb17a8d428c088012b9f7b61a3f55fee955a5acf7dcb4c0cf848167f0eb",
+    "README.txt": "3dafab973e28f265f4f7e83cb3acb635cd5633e03f8a1a6e1c0ac0c58b70e9a2",
+    "summary.json": "b140fbcd37b0e7833fc869288f82c9f8d60e72a69505b92a4cacd28e88ed7fe2"
+  }
+}

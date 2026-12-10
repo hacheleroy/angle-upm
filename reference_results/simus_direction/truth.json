@@ -1,0 +1,79 @@
+{
+  "targets": [
+    {
+      "x0": -0.0008,
+      "z0": 0.01085,
+      "vx": 0.0,
+      "vz": 0.008,
+      "amp": 1.0
+    },
+    {
+      "x0": 0.0004,
+      "z0": 0.01115,
+      "vx": 0.0,
+      "vz": -0.006,
+      "amp": 1.0
+    },
+    {
+      "x0": 0.0012,
+      "z0": 0.0109,
+      "vx": 0.0,
+      "vz": 0.006,
+      "amp": 1.0
+    },
+    {
+      "x0": 0.00132,
+      "z0": 0.0109,
+      "vx": 0.0,
+      "vz": 0.006,
+      "amp": 1.0
+    }
+  ],
+  "frame_rate_hz": 1000.0,
+  "frames": 40,
+  "tx_error_ns": 0,
+  "shape": [
+    1600,
+    128,
+    9,
+    40
+  ],
+  "solver": "PyMUST SIMUS",
+  "simulation_metadata": {
+    "solver": "PyMUST SIMUS",
+    "pymust_version": "0.1.9",
+    "center_frequency_hz": 15625000.0,
+    "sampling_frequency_hz": 62500000.0,
+    "sound_speed_m_s": 1481.0,
+    "pitch_m": 0.0001,
+    "element_width_m": 8e-05,
+    "n_elements": 128,
+    "bandwidth_percent": 75.0,
+    "transmit_cycles": 1.5,
+    "angles_deg": [
+      -4.0,
+      -3.0,
+      -2.0,
+      -1.0,
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0
+    ],
+    "f_number": 1.0,
+    "frames": 40,
+    "frame_rate_hz": 1000.0,
+    "simulation_dimension": "2D",
+    "attenuation_db_cm_mhz": 0.0,
+    "elevation_focusing": false,
+    "simus_db_threshold": -80.0
+  },
+  "noise_sd": 11.7462353515625,
+  "noise_reference_RF_peak": 587.311767578125,
+  "static_scatterers": 150,
+  "static_reflectivity_sd": 20.0,
+  "protocol_sha256": "775752ec595b5ed1f09cbbc636e4e039cff47834835c35e828239d19eabff864",
+  "RF_sha256": "933dab601f8436f5e2611334492964d0739e8151655fe7fc0e41a0acdd9e641e",
+  "elapsed_s": 70.24995320000744
+}

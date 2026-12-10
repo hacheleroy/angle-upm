@@ -29,6 +29,8 @@ import plot_mouse_accumulation as accumulation_plots
 import analyze_simus_sensitivity as sensitivity_analysis
 import analyze_simus_froc as froc_analysis
 import plot_simus_froc as froc_plots
+import score_simus_scene as scene_analysis
+import analyze_sampling_roi as roi_analysis
 from angle_upm.core import upm_phase_sums
 
 THEORY_COLORS = {"rx": "#1F4E79", "a18": "#C0504D", "a14": "#E69F00", "a4": "#6B8E23"}
@@ -159,6 +161,33 @@ def main():
         "simus_sensitivity": sensitivity_checks,
         "simus_froc": {"analysis": froc_checks, "figure": froc_plots.make_figure(ROOT/'reference_results/simus_froc',args.out)},
     }
+    scene_reference=ROOT/'reference_results/simus_direction'
+    scene=scene_analysis.write_analysis(scene_reference/'reconstruction_profiles.npz',
+                                        scene_reference/'truth.json',args.out/'simus_direction')
+    expected_scene=json.loads((scene_reference/'summary.json').read_text())
+    assert scene['primary']==expected_scene['primary']
+    score_checks['simus_direction']={'all_fixed_detector_scores_verified':True,
+                                    'primary':scene['primary'],
+                                    'RF_sha256':scene['truth']['RF_sha256']}
+    sampling_reference=ROOT/'reference_results/sampling_profiles'
+    subprocess.run([sys.executable,str(ROOT/'scripts/analyze_sampling_profiles.py'),
+                    '--reference',str(sampling_reference),'--out',str(args.out/'sampling_profiles')],
+                   check=True,stdout=subprocess.PIPE,text=True)
+    assert json.loads((args.out/'sampling_profiles/summary.json').read_text())==json.loads((sampling_reference/'summary.json').read_text())
+    score_checks['sampling_profiles']={'all_reference_scores_verified':True}
+    score_checks['sampling_roi']=roi_analysis.write_analysis(ROOT/'reference_results/sampling_roi',
+                                                            args.out/'sampling_roi',verify=True)
+    sign_reference=ROOT/'reference_results/simus_sign_diagnostic'
+    sign=json.loads((sign_reference/'summary.json').read_text())
+    fine=[r for r in sign['rows'] if r['grid']=='fine' and r['group'] in ('isolated_A','isolated_B')]
+    assert sign['fresh_mach_checked'] and sign['protocol']['acoustic_source']=='PyMUST SIMUS'
+    assert len(fine)==24 and all(r['upm_sign']==r['expected_toward_positive_sign'] for r in fine)
+    subprocess.run([sys.executable,str(ROOT/'scripts/diagnose_synthetic_sign.py'),
+                    '--replot',str(sign_reference),'--out',str(args.out/'simus_sign_diagnostic')],
+                   check=True,stdout=subprocess.PIPE,text=True)
+    score_checks['simus_sign']={'isolated_target_configuration_checks':24,'all_fine_signs_correct':True,
+                               'min_lateral_error_um':min(r['lateral_error_um'] for r in fine),
+                               'max_lateral_error_um':max(r['lateral_error_um'] for r in fine)}
     names = ("fig02_gate", "fig03_width", "fig04_robustness", "fig_synthetic_direction", "fig_simus_validation", "fig_simus_froc",
              "fig_mbtrace_matched", "fig_steering_span_paper", "fig_ulm43_matched_maps", "fig_mouse_accumulation", "fig_noise_matched_width")
     report = {"figures": {str(i): {suffix: {"file": f"{name}.{suffix}", "sha256": sha256(args.out / f"{name}.{suffix}")}
@@ -175,10 +204,16 @@ def main():
     for name in ('color_doppler_inputs.npz', 'color_doppler_profiles.csv', 'color_doppler_profile_sources.json'):
         path = ROOT / 'reference_results/presentation' / name
         report['source_tables'][path.relative_to(ROOT).as_posix()] = sha256(path)
-    for directory in ('simus_validation', 'simus_sensitivity', 'simus_froc', 'existing_synthetic_truth', 'mouse_accumulation'):
+    for directory in ('simus_validation', 'simus_sensitivity', 'simus_froc', 'existing_synthetic_truth', 'mouse_accumulation',
+                      'simus_direction','simus_sign_diagnostic','sampling_profiles','sampling_roi'):
         for path in sorted((ROOT / 'reference_results' / directory).iterdir()):
             if path.is_file():
                 report['source_tables'][path.relative_to(ROOT).as_posix()]=sha256(path)
+    report['supporting_figures']={}
+    for directory in ('sampling_profiles','sampling_roi','simus_sign_diagnostic'):
+        report['supporting_figures'][directory]={p.relative_to(args.out).as_posix():sha256(p)
+                                                for p in sorted((args.out/directory).iterdir())
+                                                if p.suffix in ('.pdf','.png')}
     (args.out / "figure_manifest.json").write_text(json.dumps(report, indent=2) + "\n", newline='\n')
     print(f"Regenerated all {len(names)} manuscript figures in {args.out}")
 

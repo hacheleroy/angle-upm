@@ -44,7 +44,7 @@ def scores(m, pd_db, phase):
 def collect(results, destination):
     result = {}
     sources = {
-        "synthetic": results / "synthetic_gpu",
+        "synthetic": results / "simus_direction",
         "reference": results / "ulm43_1200",
         "example": results / "ulm43_pair_11_iqplain",
         "mbtrace": results / "mbtrace_cal",

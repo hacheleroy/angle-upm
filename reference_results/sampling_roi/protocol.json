@@ -1,0 +1,68 @@
+{
+  "mouse": 43,
+  "first_frame": 60000,
+  "frames": 1200,
+  "angles_deg": [
+    -11,
+    0,
+    11
+  ],
+  "roi_x_mm": [
+    -9.000000000000002,
+    8.999999999999266
+  ],
+  "roi_z_mm": [
+    9.1,
+    9.200000000000001,
+    9.3,
+    9.400000000000002,
+    9.500000000000002,
+    9.600000000000001,
+    9.700000000000001,
+    9.8,
+    9.900000000000002
+  ],
+  "native_dx_um": 1,
+  "sampling_steps_um": [
+    1,
+    2,
+    4,
+    5,
+    10,
+    20
+  ],
+  "filter_design_grid": [
+    181,
+    91
+  ],
+  "filter_zero_based_interval": [
+    8,
+    300
+  ],
+  "frame_blocks": [
+    [
+      0,
+      300
+    ],
+    [
+      300,
+      600
+    ],
+    [
+      600,
+      900
+    ],
+    [
+      900,
+      1200
+    ]
+  ],
+  "iq_conjugated": false,
+  "receive_c": 0.32,
+  "angle_c": 0.1725,
+  "calibration_smoothing_mm": 1.0,
+  "masks": "unchanged full-angle PD masks, >-20 and <-35 dB",
+  "selection": "ROI and thresholds fixed before inspecting reconstructed UPM",
+  "reference_sha256": "c620f272c9acade36671f7eb094d81943d9ffe91cbebfbcd426ab3840ac9c3c6",
+  "saved_wide_sha256": "e9e8835a1d7adff5d5cd23b9932859a7503cdedfc2e5754c31df9f6253ad8f00"
+}

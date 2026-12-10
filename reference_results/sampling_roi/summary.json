@@ -1,0 +1,177 @@
+{
+  "status": "complete",
+  "protocol": {
+    "mouse": 43,
+    "first_frame": 60000,
+    "frames": 1200,
+    "angles_deg": [
+      -11,
+      0,
+      11
+    ],
+    "roi_x_mm": [
+      -9.000000000000002,
+      8.999999999999266
+    ],
+    "roi_z_mm": [
+      9.1,
+      9.200000000000001,
+      9.3,
+      9.400000000000002,
+      9.500000000000002,
+      9.600000000000001,
+      9.700000000000001,
+      9.8,
+      9.900000000000002
+    ],
+    "native_dx_um": 1,
+    "sampling_steps_um": [
+      1,
+      2,
+      4,
+      5,
+      10,
+      20
+    ],
+    "filter_design_grid": [
+      181,
+      91
+    ],
+    "filter_zero_based_interval": [
+      8,
+      300
+    ],
+    "frame_blocks": [
+      [
+        0,
+        300
+      ],
+      [
+        300,
+        600
+      ],
+      [
+        600,
+        900
+      ],
+      [
+        900,
+        1200
+      ]
+    ],
+    "iq_conjugated": false,
+    "receive_c": 0.32,
+    "angle_c": 0.1725,
+    "calibration_smoothing_mm": 1.0,
+    "masks": "unchanged full-angle PD masks, >-20 and <-35 dB",
+    "selection": "ROI and thresholds fixed before inspecting reconstructed UPM",
+    "reference_sha256": "c620f272c9acade36671f7eb094d81943d9ffe91cbebfbcd426ab3840ac9c3c6",
+    "saved_wide_sha256": "e9e8835a1d7adff5d5cd23b9932859a7503cdedfc2e5754c31df9f6253ad8f00"
+  },
+  "data": {
+    "source": "datasets/nvidia/Open-H-RF/ulmshare/data/mouse_43_acquisition_1_zea.hdf5",
+    "first_frame": 60000,
+    "frames": 1200,
+    "depth_range_mm": [
+      2.365432492297259,
+      30.750621659691927
+    ],
+    "frame_rate_hz": 1000.0,
+    "iq": true,
+    "q_delay_corrected": true,
+    "upsample": 8,
+    "aperture_mm": 19.050000235438347
+  },
+  "summary": {
+    "rx": {
+      "coarse_shared_max_abs_difference": 0.0,
+      "archived_coarse_map_correlation": 0.9999999999999998,
+      "archived_coarse_max_abs_difference": 4.061056366189142e-09,
+      "native_1um_auc": 0.477673152383731,
+      "coarse_phase_auc_range": [
+        0.46648858869769133,
+        0.488472180936758
+      ],
+      "signed_cell_average_1um": {
+        "kind": "signed_cell_average",
+        "step_um": 1.0,
+        "phase_um": null,
+        "flow_pixels": 5304,
+        "background_pixels": 411,
+        "auc": 0.459676487102421,
+        "signed_cnr": 0.5684043154300289,
+        "background_sd": 0.0061295074716721685
+      },
+      "signed_cell_average_2um": {
+        "kind": "signed_cell_average",
+        "step_um": 2.0,
+        "phase_um": null,
+        "flow_pixels": 5304,
+        "background_pixels": 411,
+        "auc": 0.4617315857655059,
+        "signed_cnr": 0.5686494224258102,
+        "background_sd": 0.006121620887120037
+      }
+    },
+    "ang": {
+      "coarse_shared_max_abs_difference": 0.0,
+      "archived_coarse_map_correlation": 1.0,
+      "archived_coarse_max_abs_difference": 1.0152640915472855e-09,
+      "native_1um_auc": 0.46348263590716093,
+      "coarse_phase_auc_range": [
+        0.4529813609890896,
+        0.4770691357209176
+      ],
+      "signed_cell_average_1um": {
+        "kind": "signed_cell_average",
+        "step_um": 1.0,
+        "phase_um": null,
+        "flow_pixels": 5304,
+        "background_pixels": 411,
+        "auc": 0.44319074251448665,
+        "signed_cnr": 0.47839006022536756,
+        "background_sd": 0.0051691428752580655
+      },
+      "signed_cell_average_2um": {
+        "kind": "signed_cell_average",
+        "step_um": 2.0,
+        "phase_um": null,
+        "flow_pixels": 5304,
+        "background_pixels": 411,
+        "auc": 0.4446444495821911,
+        "signed_cnr": 0.4775241851123961,
+        "background_sd": 0.005182373643427481
+      }
+    },
+    "angcal": {
+      "coarse_shared_max_abs_difference": 0.0,
+      "archived_coarse_map_correlation": 0.9999999999999994,
+      "archived_coarse_max_abs_difference": 1.8408622057264346e-09,
+      "native_1um_auc": 0.46674957246608173,
+      "coarse_phase_auc_range": [
+        0.4406172819118289,
+        0.4880749230255456
+      ],
+      "signed_cell_average_1um": {
+        "kind": "signed_cell_average",
+        "step_um": 1.0,
+        "phase_um": null,
+        "flow_pixels": 5304,
+        "background_pixels": 411,
+        "auc": 0.4585640732055502,
+        "signed_cnr": 0.4467649981641384,
+        "background_sd": 0.005426112827982554
+      },
+      "signed_cell_average_2um": {
+        "kind": "signed_cell_average",
+        "step_um": 2.0,
+        "phase_um": null,
+        "flow_pixels": 5304,
+        "background_pixels": 411,
+        "auc": 0.45786313776867665,
+        "signed_cnr": 0.44687138142471083,
+        "background_sd": 0.005426556627616908
+      }
+    }
+  }
+}

@@ -1,7 +1,11 @@
 {
   "synthetic": {
-    "run": "synthetic_gpu",
-    "source_arrays_sha256": "b57ac45b5651a7cf40851eb994482d8682b8e320b9b039205407c55bf49839d0",
+    "run": "simus_direction",
+    "solver": "PyMUST SIMUS",
+    "source_arrays_sha256": "1ce2ec5857b977a2f0882655e5c37e926cf37d39cbf5fc79015ad7a2292253ea",
+    "RF_sha256": "933dab601f8436f5e2611334492964d0739e8151655fe7fc0e41a0acdd9e641e",
+    "map_lateral_step_um": 2,
+    "profile_lateral_step_um": 2,
     "added_fields": [
       "profile_phase",
       "profile_pd"

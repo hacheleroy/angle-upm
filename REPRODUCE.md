@@ -18,7 +18,7 @@ The output directory is `results/paper_figures`; use `--out /another/directory` 
 | 1 | `fig02_gate` | Recomputed point-target quadrature angles and gate supports from `paper/make_fig_data.py`. |
 | 2 | `fig03_width` | Recomputed predicted and simulated widths; the six theory tables must agree numerically with `paper/data`. |
 | 3 | `fig04_robustness` | Recomputed phase error, lateral motion and pair imbalance data. |
-| 4 | `fig_synthetic_direction` | Saved synthetic maps and three-row profiles, including conventional color-Doppler velocity on a separate right axis; common UPM color limits and positive flow toward the probe. |
+| 4 | `fig_synthetic_direction` | Independent PyMUST SIMUS direction/clutter scene, reconstructed at 2 micrometre lateral spacing. Saved maps and three-row profiles include conventional color-Doppler velocity on a separate right axis; common UPM color limits and positive flow toward the probe. Source and fixed-detector checks: `reference_results/simus_direction`. |
 | 5 | `fig_simus_validation` | Independent PyMUST SIMUS RF; isolated target, successful 80 micrometre pair, failed same-depth 120 micrometre pair, full detection/unmatched-peak curves and threshold sensitivity. Source profiles and checks in `reference_results/simus_validation` and `reference_results/simus_sensitivity`. |
 | 6 | `fig_simus_froc` | Equal-amplitude SIMUS profiles; resolved-pair/false-response envelopes and held-out noise selection under both phase-product conventions. All thresholds and Appendix Table A2 in `reference_results/simus_froc`. |
 | 7 | `fig_mbtrace_matched` | Saved MBTrace maps and profiles; UPM values are checked against `reference_results/mbtrace-matched-profile.dat`. The added color-Doppler velocity profile is checked against `reference_results/presentation/color_doppler_profiles.csv`. |
@@ -41,11 +41,11 @@ python scripts/prepare_submission_figures.py \
   --out results/presentation
 ```
 
-This reads `synthetic_gpu`, `mbtrace_cal`, `ulm43_1200` and `ulm43_pair_11_iqplain` below the results directory. The exact input-field names, frame selections, units, display signs and mask conventions are given in the plotting source and output manifest. Below are the commands for full reconstruction.
+This reads `simus_direction`, `mbtrace_cal`, `ulm43_1200` and `ulm43_pair_11_iqplain` below the results directory. The exact input-field names, frame selections, units, display signs and mask conventions are given in the plotting source and output manifest. Below are the commands for full reconstruction.
 
 ### Conventional color-Doppler profiles in Figures 4(d) and 7(d)
 
-The bundled supplement `reference_results/presentation/color_doppler_inputs.npz` includes the original `profile_phase` and `profile_pd` arrays from `results/synthetic_gpu/arrays.npz` and `results/mbtrace_cal/arrays.npz`. They share the original UPM lateral grid and three depth rows. No channel reconstruction was repeated. `color_doppler_profile_sources.json` records source-run hashes and the averaging definition.
+The bundled supplement `reference_results/presentation/color_doppler_inputs.npz` includes the original `profile_phase` and `profile_pd` arrays from `results/simus_direction/arrays.npz` and `results/mbtrace_cal/arrays.npz`. They share each corresponding UPM lateral grid and three depth rows. The SIMUS scene was reconstructed anew at 2 micrometres; the MBTrace profile is unchanged. `color_doppler_profile_sources.json` records source-run hashes and the averaging definition.
 
 At each lateral position, each row is accepted only where its PD exceeds -25 dB relative to the peak PD power in the corresponding saved map, matching panel (a)'s display reference. The circular mean uses the argument of the sum of accepted unit phasors. Velocity is that phase times `sound_speed * frame_rate / (4*pi*center_frequency)`, converted to mm/s, with the same sign as panel (a). These are equal-row means: the original lag-one correlation magnitudes were not saved, so this is not a power-weighted complex-correlation sum. It does not average wrapped phases across temporal frames. Empty positions and undefined circular means remain gaps.
 
@@ -68,10 +68,11 @@ The reported GPU runs used CuPy 14.2.0 and mach-beamform 0.1.3. The noise sweep 
 ## Run commands
 
     MBTRACE="$HOME/data/Open-NSI/Basic/data/MBTrace.mat"
-    python scripts/make_synthetic.py --out results/synthetic/rf.npy
-    python scripts/run_mbtrace.py --rf results/synthetic/rf.npy --preset synthetic --out results/synthetic_gpu
+    python scripts/make_simus_scene.py --out results/simus_scene/rf.npy
+    python scripts/run_mbtrace.py --rf results/simus_scene/rf.npy --preset synthetic --cpu --map-dx-um 2 --profile-dx-um 2 --c-values .32 --c-display .32 --out results/simus_direction
+    python scripts/score_simus_scene.py --arrays results/simus_direction/arrays.npz --truth results/simus_scene/rf.json --out results/simus_direction/scores
     python scripts/run_mbtrace.py --rf "$MBTRACE" --out results/mbtrace_cal
-    python scripts/diagnose_synthetic_sign.py --rf results/synthetic/rf.npy --mach required --out results/synthetic_sign_diagnostic
+    python scripts/diagnose_synthetic_sign.py --rf results/simus_scene/rf.npy --mach required --out results/simus_sign_diagnostic
     python scripts/validate_mach_angle_upm.py --preset mbtrace --rf "$MBTRACE" --max-frames 100 --wrap-diagnostic --out results/mach_mbtrace_wrap_products
     python scripts/run_angle_upm_noise.py --trials 8192 --seed 20261208 --out results/angle_upm_noise
 
@@ -108,7 +109,7 @@ The full-angle ULMShare examples explicitly preserve the stored IQ sign. Mouse 1
 | Manuscript result | Command or reference output |
 | --- | --- |
 | Point-target width and robustness (figures 1–3) | `python paper/make_fig_data.py`; tables in `paper/data/` |
-| Synthetic flow direction (figure 4) | Synthetic GPU run above; `reference_results/synthetic_gpu/summary.json` |
+| SIMUS flow direction (figure 4) | SIMUS scene and reconstruction above; fixed-detector scores and original parameters in `reference_results/simus_direction/` |
 | Matched-width MBTrace comparison (figure 7) | MBTrace run above; `reference_results/mbtrace_cal/summary.json` and `reference_results/mbtrace-matched-profile.dat` |
 | ULMShare steering-span comparison (figure 8) | Window replication and plotting commands above; `reference_results/ulm_window_replication/paired_gap_changes.csv` |
 | Background threshold sensitivity | `scripts/score_background_sensitivity.py`; `reference_results/ulm_background_sensitivity.csv` |
@@ -123,7 +124,6 @@ The reference outputs include numerical summaries, score tables, compact derived
 python -m pip install -r requirements-validation.txt
 python scripts/validate_simus_targets.py --out results/simus_validation
 python scripts/plot_simus_validation.py --reference results/simus_validation --out results/paper_figures
-python scripts/score_existing_synthetic.py
 ```
 
 `angle_upm.simus.simulate_points` calls `pymust.simus` for every frame/transmit, with real scatterer reflection coefficients. PyMUST 0.1.9 is pinned. It is also available through the package extra `python -m pip install -e '.[validation]'`. No MATLAB installation is required. RF synthesis and reconstruction run on CPU; this is separate from the fast saved-input figure rebuild.
@@ -208,7 +208,7 @@ All three durations per animal are retained in the compact inputs and score tabl
 
 See [SUBMISSION_REVISION.md](SUBMISSION_REVISION.md) for the 10 December 2026 figure-numbering change.
 
-## Focused synthetic sign diagnostic
+## Historical legacy synthetic sign diagnostic
 
 The original 40-by-41 comparison grid has 102.564 micrometre lateral spacing. It misses the narrow isolated-target responses: its nearest lateral points are 30.769 and 41.026 micrometres from the two isolated targets. The archived coarse comparison is retained in `reference_results/mach_synthetic`; its old automatic check examined only mach. The corrected validator checks every beamformer and records the UPM peak coordinates, local Kasai sign and PD support. A coarse-grid run can therefore fail explicitly; it should not be used as a reliable direction-validation pass.
 
@@ -255,3 +255,143 @@ All 48 baseline conditions reproduce the saved float32-rank AUC calculation. The
 At ±11 degrees, two square erosions retain 79.6-88.9% of flow pixels. Angle-UPM core AUC is 0.392-0.438 before calibration and 0.391-0.450 after calibration, below 0.5 in every scoreable window. Core AUC is lower than rim AUC in six of seven windows before calibration and five after calibration. Angle-UPM core AUC stays below 0.5 for all tested erosions. The eighth window has no eligible background and remains undefined. The figure and 816-row score table retain every setting and failure.
 
 These geometric cores are not independently identified vessel centres. The result does not support attributing low AUC mainly to mask-boundary penalties, but does not identify noise, displacement or phase errors as its cause. Internally defined signed-CNR improvements and reduced background fluctuations remain valid observations. An independently estimated localization reference would address a different question.
+
+## SIMUS direction scene with static clutter (Figure 4)
+
+The Figure 4 RF is independently simulated with PyMUST SIMUS 0.1.9, using the
+same array and acoustic parameters as the controlled pair study. Its 40 frames
+contain isolated targets at x=-0.8 mm, z=10.85 mm, moving away at 8 mm/s, and
+x=0.4 mm, z=11.15 mm, moving toward the probe at 6 mm/s. The coherent pair is
+at x=1.20 and 1.32 mm, z=10.90 mm, moving away at 6 mm/s. There are 150 static
+scatterers with x uniform over +/-3 mm, z uniform over 8-14 mm and Gaussian
+reflection coefficients of standard deviation 20; target coefficients are 1.
+The fixed seed is 0. Real RF noise has RMS 2% of the noiseless isolated-target-A
+RF peak. All scatterers are simulated together for every frame and transmit.
+
+The compounded-U clutter projector is fitted at 40 by 41 spatial points and
+retains singular modes 2-40, numbered from 1. It is applied unchanged to all
+UPM fields. Maps and profiles use 2 micrometre lateral spacing; depths retain
+100 micrometre spacing, with profile rows 10.9, 11.0 and 11.1 mm. Receive offset
+is 0.32 and matched angle offset is 0.0526. Calibration retains 1-mm smoothing.
+The fixed detector has the height, prominence and coordinate rules described
+for the controlled study. Three-row profiles are averaged before detection.
+The isolated-target peak-power reference is the mean of the two isolated
+profile maxima. No detector or target position was adjusted to these results.
+
+Maximum isolated-target localization errors are 6 micrometres for receive UPM
+and 4 micrometres for Angle-UPM. Neither UPM method, calibrated Angle-UPM nor
+power Doppler meets the complete 120-micrometre pair criterion. This scene
+supports direction and isolated-target localization, not 120-micrometre
+separation. Figures 5-6 and their independent controlled pair study are unchanged.
+
+The reproducible scene RF SHA-256 is
+`933dab601f8436f5e2611334492964d0739e8151655fe7fc0e41a0acdd9e641e`
+in the reference environment. The parameters, scatterers, full-run hashes and
+fixed-detector scores are in `reference_results/simus_direction`. Raw RF is not
+bundled. Recompute all coordinate scores on CPU from the saved three-row profiles:
+
+```bash
+python scripts/score_simus_scene.py \
+  --arrays reference_results/simus_direction/reconstruction_profiles.npz \
+  --truth reference_results/simus_direction/truth.json \
+  --out results/simus_direction_scores
+```
+
+To replace only Figure 4 inputs after a new full scene reconstruction, leaving
+the other bundled manuscript inputs in place:
+
+```bash
+python scripts/collect_simus_scene.py \
+  --arrays results/simus_direction/arrays.npz \
+  --summary results/simus_direction/summary.json \
+  --truth results/simus_scene/rf.json \
+  --out results/presentation_simus
+```
+
+The `synthetic__` field prefix and `synthetic` preset name are retained for
+compatibility; the acoustic source of the current manuscript Figure 4 is SIMUS.
+The old `synthetic_gpu`, `existing_synthetic_truth`, `mach_synthetic` and
+`synthetic_sign_diagnostic` reference folders preserve earlier in-house fixtures.
+They are historical diagnostics and are not the current Figure 4 or SIMUS sign audit.
+
+## Lateral sampling: saved profiles and mouse 43 ROI
+
+```bash
+python scripts/analyze_sampling_profiles.py \
+  --reference reference_results/sampling_profiles --out results/sampling_profiles
+python scripts/analyze_sampling_roi.py \
+  --reference reference_results/sampling_roi --out results/sampling_roi
+```
+
+These commands need no RF or GPU. They recompute AUC and signed CNR under fixed
+full-angle PD masks and Kasai direction references, and redraw the supporting
+sampling plots. The paper figure builder performs the same numerical checks.
+Original 20-micrometre cells retain their labels at every finer sampling phase.
+Signed UPM is integrated over each cell before taking magnitudes for cell-mean
+AUC. Edge cells without complete integration support are excluded. Subpixels
+and grid phases are correlated descriptive samples, not independent trials.
+
+The saved profiles use their original 2-micrometre lattice, nine transmits or
+the broadside plus narrowest/widest pair, and all three original depth rows.
+All shared points agree exactly with the archived 20-micrometre maps. At +/-11
+degrees, uncalibrated Angle-UPM AUC is 0.460907 on the native profile lattice
+and 0.419885 for signed means over 20-micrometre cells. Coarse-grid phase changes
+the score but neither operation raises this profile AUC to 0.5.
+
+The separate ROI uses mouse 43, frames 60000-61199, with -11, 0 and +11 degree
+transmits and the stored IQ sign. It spans the full -9 to +9 mm lateral field
+and nine original depth rows from 9.1 to 9.9 mm. Its 1-micrometre lateral lattice
+retains every original 20-micrometre point. Four 300-frame blocks, the eight-mode
+cutoff, original 181 by 91 filter-design grid and 1-mm calibration smoothing
+are unchanged. Projectors and calibration are fitted once and frozen for all
+sampling comparisons. The ROI and thresholds were fixed before inspecting its
+UPM output. A fresh coarse reconstruction is compared with the archive and with
+the shared points on the refined lattice. Point grids at 1, 2, 4, 5, 10 and
+20 micrometres and signed cell integration are reported separately.
+
+To repeat the reconstruction from an existing downloaded three- or nine-transmit
+mouse43 subset beginning at frame 60000:
+
+```bash
+python scripts/run_sampling_roi.py \
+  --rf "$HOME/data/open-h-rf/mouse43_s60000_n1200.h5" \
+  --reference results/ulm43_1200/arrays.npz \
+  --saved-wide results/ulm43_pair_11_iqplain/arrays.npz \
+  --out results/sampling_roi
+```
+
+This reconstruction uses CuPy; `--cpu` explicitly selects NumPy. It does not
+change the acquisition or the original maps used in the steering and window
+comparisons. PD masks remain internal references, not vessel truth.
+
+
+### ROI outcome and current SIMUS sign audit
+
+In the predeclared ROI, native 1-um AUC is 0.477673 for receive UPM,
+0.463483 for Angle-UPM and 0.466750 after calibration. The uncalibrated
+20-um point-grid phase range is 0.452981-0.477069. Signed 20-um cell-mean
+AUCs are 0.459676, 0.443191 and 0.458564, respectively, using 5,304 flow
+cells and 411 background cells. Using integration step 2 instead of 1 um
+changes these cell-mean AUCs by at most 0.0021. All coarse/fine shared values
+agree exactly; fresh coarse maps differ from the archive by at most
+4.1e-9 signed gated fraction. Neither finer sampling nor signed cell averaging
+raises AUC to 0.5 in these profiles or this ROI. This restricted sampling
+check does not replace the whole-map and repeated-window comparisons.
+
+The fresh sign audit uses the same SIMUS RF as Figure 4. All 24 isolated-target
+checks across DAS/mach, arXiv/RS products, angular offsets 0.10/0.0526 and
+shared/own mach projectors recover the expected direction, with lateral errors
+2-18 um. The coarse grid gives wrong-sign or weak-power peaks, all retained
+in the scored rows. Coarse/fine fields agree exactly at shared points. No
+beamformer kernel or global sign formula was changed. The coherent pair is
+not counted as resolved. Rebuild its diagnostic plot on CPU:
+
+```bash
+python scripts/diagnose_synthetic_sign.py \
+  --replot reference_results/simus_sign_diagnostic \
+  --out results/simus_sign_diagnostic_plot
+```
+
+The eleven-figure CPU build also reconstructs the two supporting sampling
+plots and current SIMUS sign plot, verifies every saved sampling/scene score,
+and records their hashes separately from the eleven manuscript figures.

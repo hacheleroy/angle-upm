@@ -1,0 +1,24 @@
+{
+  "rf_sha256": "933dab601f8436f5e2611334492964d0739e8151655fe7fc0e41a0acdd9e641e",
+  "truth_sha256": "b4af1b80d05bd42c358ebdebbbf20fb6dd9176901ce467a15c83aeeb59ccaab1",
+  "acoustic_source": "PyMUST SIMUS",
+  "frames": 40,
+  "dx_um": 2.0,
+  "das_backend": "cupy",
+  "coarse_grid": [
+    40,
+    41
+  ],
+  "fine_grid": [
+    793,
+    41
+  ],
+  "filter": [
+    1,
+    40
+  ],
+  "filter_reference": "coarse DAS U, held fixed on refined grid",
+  "fine_x_sha256": "d81dba6fdf47b7ae369f8414e9dd26f59f4bf2898b8837ae381dbeed4b961563",
+  "beamform_py_sha256": "58821bdf7a17151c40ed789ac203e9de03280b1c97d78ee38eb3b46be1829665",
+  "core_py_sha256": "0f258af5c74853dd08422a3b0216c5d50ae3f052763604f97101156fe7a8a130"
+}

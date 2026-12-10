@@ -1,0 +1,30 @@
+{
+  "solver": "PyMUST SIMUS",
+  "pymust_version": "0.1.9",
+  "center_frequency_hz": 15625000.0,
+  "sampling_frequency_hz": 62500000.0,
+  "sound_speed_m_s": 1481.0,
+  "pitch_m": 0.0001,
+  "element_width_m": 8e-05,
+  "n_elements": 128,
+  "bandwidth_percent": 75.0,
+  "transmit_cycles": 1.5,
+  "angles_deg": [
+    -4.0,
+    -3.0,
+    -2.0,
+    -1.0,
+    0.0,
+    1.0,
+    2.0,
+    3.0,
+    4.0
+  ],
+  "f_number": 1.0,
+  "frames": 40,
+  "frame_rate_hz": 1000.0,
+  "simulation_dimension": "2D",
+  "attenuation_db_cm_mhz": 0.0,
+  "elevation_focusing": false,
+  "simus_db_threshold": -80.0
+}
