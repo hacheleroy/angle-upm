@@ -4,7 +4,7 @@ Angle-domain ultrasound phase microscopy forms the UPM fields from the complex i
 
 This repository accompanies *Angle-domain ultrasound phase microscopy on the output of standard plane-wave beamformers* by Henri Leroy.
 
-The current manuscript is formatted as a Note: four main figures and seven supplementary figures. The scripts retain their original eleven asset IDs. See the [Note layout mapping](REPRODUCE.md#note-layout-10-december-2026) for current figure and table labels. The conversion changes presentation; the pinned v4 numerical snapshot and figure assets are retained.
+The current manuscript is formatted as a Note: five main figures and six supplementary figures. The scripts retain their original eleven asset IDs. See the [Note layout mapping](REPRODUCE.md#note-layout-10-december-2026) for current figure and table labels. The conversion changes presentation; the pinned v4 numerical snapshot and figure assets are retained.
 
 ## Rebuild the manuscript figures
 
