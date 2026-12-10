@@ -2,6 +2,28 @@
 
 This repository accompanies the manuscript. The original data providers distribute the raw channel recordings. The repository contains the analysis code and numerical reference outputs.
 
+## Note layout (10 December 2026)
+
+The manuscript is now a Note with four main figures and seven supplementary figures. The rendering scripts and pinned v4 numerical archive retain the eleven original asset IDs. Later references to Figures 1-11 in this guide use those stable IDs; journal numbering is mapped here.
+
+| Note/supplement label | Stable asset ID | Output stem |
+| --- | --- | --- |
+| Figure 1 | 1 | `fig02_gate` |
+| Figure 2 | 11 | `fig_noise_matched_width` |
+| Figure 3 | 6 | `fig_simus_froc` |
+| Figure 4 | 8 | `fig_steering_span_paper` |
+| Figure S1 | 2 | `fig03_width` |
+| Figure S2 | 3 | `fig04_robustness` |
+| Figure S3 | 4 | `fig_synthetic_direction` |
+| Figure S4 | 5 | `fig_simus_validation` |
+| Figure S5 | 7 | `fig_mbtrace_matched` |
+| Figure S6 | 9 | `fig_ulm43_matched_maps` |
+| Figure S7 | 10 | `fig_mouse_accumulation` |
+
+The former Appendix Tables A1 and A2 are Supplementary Tables S3 and S4; S1 and S2 contain the angular-moment and implementation summaries. No numerical result, plotting asset or reconstruction protocol changed in this conversion.
+
+SIMUS scatterers advance between frames and are held fixed across transmits within each frame. The RF localization/separation results exclude motion during sequential firing. Physical firing order and inter-transmit intervals were not independently verified for the experimental recordings, and their effect was not evaluated. The Note reports conditional sparse-target separation and internally referenced microbubble comparisons; it does not establish label-free vascular super-resolution.
+
 ## Rebuild all manuscript figures on CPU
 
 From a clean checkout, use Python 3.12 and run:
