@@ -200,8 +200,40 @@ def synthetic_groups(x, z, data, meta, n_frames):
                          pd_peak_x_mm=float(xx[peak] * 1e3), pd_peak_z_mm=float(zz[peak] * 1e3),
                          expected_toward_positive_sign=expected,
                          kasai_sign=int(np.sign(phase[peak])), upm_sign=int(np.sign(upm[gate])),
-                         pd_peak_fraction_of_global=float(pd[peak] / pd.max())))
+                         pd_peak_fraction_of_global=float(pd[peak] / pd.max()),
+                         upm_peak_x_mm=float(xx[gate] * 1e3),
+                         upm_peak_z_mm=float(zz[gate] * 1e3),
+                         upm_at_peak=float(upm[gate]),
+                         kasai_sign_at_upm_peak=int(np.sign(phase[gate])),
+                         upm_peak_pd_fraction_of_global=float(pd[gate] / pd.max()),
+                         nearest_target_sample_distance_um=float(min(
+                             np.min(np.abs(np.asarray(x) - t["x0"])) for t in group) * 1e6)))
     return rows
+
+
+def synthetic_direction_failures(groups, min_power_fraction=.01):
+    """Check every reported beamformer, using the phase and power at the UPM peak.
+
+    The broad legacy search can select a weak off-target residue. Record the
+    selected coordinates and reject peaks outside the same 1%-of-peak PD support
+    used for the beamformer comparison. This is a diagnostic consistency check,
+    not a truth-matched localization or separation detector.
+    """
+    failures = []
+    for beamformer, rows in groups.items():
+        for index, row in enumerate(rows):
+            expected = row["expected_toward_positive_sign"]
+            checks = {
+                "UPM sign": row["upm_sign"] == expected,
+                "Kasai sign at PD peak": row["kasai_sign"] == expected,
+                "Kasai sign at UPM peak": row["kasai_sign_at_upm_peak"] == expected,
+                "PD support at UPM peak": row["upm_peak_pd_fraction_of_global"] >= min_power_fraction,
+            }
+            for name, passed in checks.items():
+                if not passed:
+                    failures.append({"beamformer": beamformer, "group_index": index,
+                                     "target_x_mm": row["target_x_mm"], "check": name})
+    return failures
 
 
 def figure(out, x, z, current, reference, filename="comparison.png"):
@@ -324,6 +356,7 @@ def main():
             "mach": synthetic_groups(x, z, current, meta, frames),
             "repo_das": synthetic_groups(x, z, reference, meta, frames),
         }
+        report["synthetic_direction_failures"] = synthetic_direction_failures(report["synthetic_groups"])
     np.savez_compressed(args.out / "arrays.npz", x_m=x, z_m=z,
                        mach_phase=current[0], mach_pd=current[1], mach_upm=current[2],
                        reference_phase=reference[0], reference_pd=reference[1], reference_upm=reference[2])
@@ -331,13 +364,12 @@ def main():
     content = json.dumps(report, indent=2)
     (args.out / "summary.json").write_text(content + "\n")
     print(content)
-    if args.preset == "synthetic" and any(
-        r["upm_sign"] != r["expected_toward_positive_sign"]
-        or r["kasai_sign"] != r["expected_toward_positive_sign"]
-        or r["pd_peak_fraction_of_global"] < .01
-        for r in report["synthetic_groups"]["mach"]
-    ):
-        raise SystemExit("Synthetic direction or localization check failed; inspect the saved outputs.")
+    if args.preset == "synthetic" and report["synthetic_direction_failures"]:
+        failed = "; ".join(f"{r['beamformer']} group {r['group_index']}: {r['check']}"
+                           for r in report["synthetic_direction_failures"])
+        raise SystemExit("Synthetic direction check failed; inspect the saved peak coordinates and "
+                         "power support. A coarse grid can miss the UPM gate; use "
+                         "scripts/diagnose_synthetic_sign.py for a controlled refinement. " + failed)
 
 
 if __name__ == "__main__":

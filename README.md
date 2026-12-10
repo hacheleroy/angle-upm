@@ -53,3 +53,5 @@ Software citation metadata is in [CITATION.cff](CITATION.cff). The code is distr
 The primary phase-product convention is pinned to the Methods of [arXiv:2505.21384v3](https://arxiv.org/abs/2505.21384v3) (16 March 2026; the ordering is already present in v1, 27 May 2025). The alternative is [Research Square v1](https://doi.org/10.21203/rs.3.rs-9488223/v1).
 
 See [SUBMISSION_REVISION.md](SUBMISSION_REVISION.md) for the 10 December 2026 figure-numbering change.
+
+The focused synthetic sign audit now checks both DAS and mach on refined lateral sampling, with both product conventions and both offsets. The coarse-grid failure is retained and explained; no global sign correction is applied. A separate PD-mask core/rim analysis retains low Angle-UPM AUC in every tested core at the widest steering pair. These supporting diagnostics, their compact inputs and CPU plotting commands are documented in [REPRODUCE.md](REPRODUCE.md).

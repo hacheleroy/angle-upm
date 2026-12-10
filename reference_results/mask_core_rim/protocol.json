@@ -1,0 +1,859 @@
+{
+  "flow_db": -20,
+  "background_db": -35,
+  "receive_c": 0.32,
+  "windows": {
+    "m43_s30000": {
+      "mouse": 43,
+      "start_frame": 30000,
+      "angles_deg": [
+        "2.8",
+        "11"
+      ],
+      "shape": [
+        901,
+        91
+      ],
+      "spacing_um": [
+        19.99999999999913,
+        99.99999999999964
+      ],
+      "flow_pixels": 39585,
+      "background_pixels": 4916,
+      "conditions": [
+        {
+          "angle_deg": 2.8,
+          "method": "rx",
+          "receive_c": 0.32,
+          "angle_c": 0.0442,
+          "array_key": "m43_s30000_a2.8_rx"
+        },
+        {
+          "angle_deg": 2.8,
+          "method": "ang",
+          "receive_c": 0.32,
+          "angle_c": 0.0442,
+          "array_key": "m43_s30000_a2.8_ang"
+        },
+        {
+          "angle_deg": 2.8,
+          "method": "angcal",
+          "receive_c": 0.32,
+          "angle_c": 0.0442,
+          "array_key": "m43_s30000_a2.8_angcal"
+        },
+        {
+          "angle_deg": 11.0,
+          "method": "rx",
+          "receive_c": 0.32,
+          "angle_c": 0.1725,
+          "array_key": "m43_s30000_a11_rx"
+        },
+        {
+          "angle_deg": 11.0,
+          "method": "ang",
+          "receive_c": 0.32,
+          "angle_c": 0.1725,
+          "array_key": "m43_s30000_a11_ang"
+        },
+        {
+          "angle_deg": 11.0,
+          "method": "angcal",
+          "receive_c": 0.32,
+          "angle_c": 0.1725,
+          "array_key": "m43_s30000_a11_angcal"
+        }
+      ]
+    },
+    "m43_s60000": {
+      "mouse": 43,
+      "start_frame": 60000,
+      "angles_deg": [
+        "2.8",
+        "11"
+      ],
+      "shape": [
+        901,
+        91
+      ],
+      "spacing_um": [
+        19.99999999999913,
+        99.99999999999964
+      ],
+      "flow_pixels": 37259,
+      "background_pixels": 4680,
+      "conditions": [
+        {
+          "angle_deg": 2.8,
+          "method": "rx",
+          "receive_c": 0.32,
+          "angle_c": 0.0442,
+          "array_key": "m43_s60000_a2.8_rx"
+        },
+        {
+          "angle_deg": 2.8,
+          "method": "ang",
+          "receive_c": 0.32,
+          "angle_c": 0.0442,
+          "array_key": "m43_s60000_a2.8_ang"
+        },
+        {
+          "angle_deg": 2.8,
+          "method": "angcal",
+          "receive_c": 0.32,
+          "angle_c": 0.0442,
+          "array_key": "m43_s60000_a2.8_angcal"
+        },
+        {
+          "angle_deg": 11.0,
+          "method": "rx",
+          "receive_c": 0.32,
+          "angle_c": 0.1725,
+          "array_key": "m43_s60000_a11_rx"
+        },
+        {
+          "angle_deg": 11.0,
+          "method": "ang",
+          "receive_c": 0.32,
+          "angle_c": 0.1725,
+          "array_key": "m43_s60000_a11_ang"
+        },
+        {
+          "angle_deg": 11.0,
+          "method": "angcal",
+          "receive_c": 0.32,
+          "angle_c": 0.1725,
+          "array_key": "m43_s60000_a11_angcal"
+        }
+      ]
+    },
+    "m43_s90000": {
+      "mouse": 43,
+      "start_frame": 90000,
+      "angles_deg": [
+        "2.8",
+        "11"
+      ],
+      "shape": [
+        901,
+        91
+      ],
+      "spacing_um": [
+        19.99999999999913,
+        99.99999999999964
+      ],
+      "flow_pixels": 38805,
+      "background_pixels": 224,
+      "conditions": [
+        {
+          "angle_deg": 2.8,
+          "method": "rx",
+          "receive_c": 0.32,
+          "angle_c": 0.0442,
+          "array_key": "m43_s90000_a2.8_rx"
+        },
+        {
+          "angle_deg": 2.8,
+          "method": "ang",
+          "receive_c": 0.32,
+          "angle_c": 0.0442,
+          "array_key": "m43_s90000_a2.8_ang"
+        },
+        {
+          "angle_deg": 2.8,
+          "method": "angcal",
+          "receive_c": 0.32,
+          "angle_c": 0.0442,
+          "array_key": "m43_s90000_a2.8_angcal"
+        },
+        {
+          "angle_deg": 11.0,
+          "method": "rx",
+          "receive_c": 0.32,
+          "angle_c": 0.1725,
+          "array_key": "m43_s90000_a11_rx"
+        },
+        {
+          "angle_deg": 11.0,
+          "method": "ang",
+          "receive_c": 0.32,
+          "angle_c": 0.1725,
+          "array_key": "m43_s90000_a11_ang"
+        },
+        {
+          "angle_deg": 11.0,
+          "method": "angcal",
+          "receive_c": 0.32,
+          "angle_c": 0.1725,
+          "array_key": "m43_s90000_a11_angcal"
+        }
+      ]
+    },
+    "m43_s120000": {
+      "mouse": 43,
+      "start_frame": 120000,
+      "angles_deg": [
+        "2.8",
+        "11"
+      ],
+      "shape": [
+        901,
+        91
+      ],
+      "spacing_um": [
+        19.99999999999913,
+        99.99999999999964
+      ],
+      "flow_pixels": 46351,
+      "background_pixels": 0,
+      "conditions": [
+        {
+          "angle_deg": 2.8,
+          "method": "rx",
+          "receive_c": 0.32,
+          "angle_c": 0.0442,
+          "array_key": "m43_s120000_a2.8_rx"
+        },
+        {
+          "angle_deg": 2.8,
+          "method": "ang",
+          "receive_c": 0.32,
+          "angle_c": 0.0442,
+          "array_key": "m43_s120000_a2.8_ang"
+        },
+        {
+          "angle_deg": 2.8,
+          "method": "angcal",
+          "receive_c": 0.32,
+          "angle_c": 0.0442,
+          "array_key": "m43_s120000_a2.8_angcal"
+        },
+        {
+          "angle_deg": 11.0,
+          "method": "rx",
+          "receive_c": 0.32,
+          "angle_c": 0.1725,
+          "array_key": "m43_s120000_a11_rx"
+        },
+        {
+          "angle_deg": 11.0,
+          "method": "ang",
+          "receive_c": 0.32,
+          "angle_c": 0.1725,
+          "array_key": "m43_s120000_a11_ang"
+        },
+        {
+          "angle_deg": 11.0,
+          "method": "angcal",
+          "receive_c": 0.32,
+          "angle_c": 0.1725,
+          "array_key": "m43_s120000_a11_angcal"
+        }
+      ]
+    },
+    "m45_s26892": {
+      "mouse": 45,
+      "start_frame": 26892,
+      "angles_deg": [
+        "3.7",
+        "11"
+      ],
+      "shape": [
+        901,
+        91
+      ],
+      "spacing_um": [
+        19.99999999999913,
+        99.99999999999964
+      ],
+      "flow_pixels": 42257,
+      "background_pixels": 11148,
+      "conditions": [
+        {
+          "angle_deg": 3.7,
+          "method": "rx",
+          "receive_c": 0.32,
+          "angle_c": 0.0583,
+          "array_key": "m45_s26892_a3.7_rx"
+        },
+        {
+          "angle_deg": 3.7,
+          "method": "ang",
+          "receive_c": 0.32,
+          "angle_c": 0.0583,
+          "array_key": "m45_s26892_a3.7_ang"
+        },
+        {
+          "angle_deg": 3.7,
+          "method": "angcal",
+          "receive_c": 0.32,
+          "angle_c": 0.0583,
+          "array_key": "m45_s26892_a3.7_angcal"
+        },
+        {
+          "angle_deg": 11.0,
+          "method": "rx",
+          "receive_c": 0.32,
+          "angle_c": 0.1725,
+          "array_key": "m45_s26892_a11_rx"
+        },
+        {
+          "angle_deg": 11.0,
+          "method": "ang",
+          "receive_c": 0.32,
+          "angle_c": 0.1725,
+          "array_key": "m45_s26892_a11_ang"
+        },
+        {
+          "angle_deg": 11.0,
+          "method": "angcal",
+          "receive_c": 0.32,
+          "angle_c": 0.1725,
+          "array_key": "m45_s26892_a11_angcal"
+        }
+      ]
+    },
+    "m45_s54108": {
+      "mouse": 45,
+      "start_frame": 54108,
+      "angles_deg": [
+        "3.7",
+        "11"
+      ],
+      "shape": [
+        901,
+        91
+      ],
+      "spacing_um": [
+        19.99999999999913,
+        99.99999999999964
+      ],
+      "flow_pixels": 44517,
+      "background_pixels": 9181,
+      "conditions": [
+        {
+          "angle_deg": 3.7,
+          "method": "rx",
+          "receive_c": 0.32,
+          "angle_c": 0.0583,
+          "array_key": "m45_s54108_a3.7_rx"
+        },
+        {
+          "angle_deg": 3.7,
+          "method": "ang",
+          "receive_c": 0.32,
+          "angle_c": 0.0583,
+          "array_key": "m45_s54108_a3.7_ang"
+        },
+        {
+          "angle_deg": 3.7,
+          "method": "angcal",
+          "receive_c": 0.32,
+          "angle_c": 0.0583,
+          "array_key": "m45_s54108_a3.7_angcal"
+        },
+        {
+          "angle_deg": 11.0,
+          "method": "rx",
+          "receive_c": 0.32,
+          "angle_c": 0.1725,
+          "array_key": "m45_s54108_a11_rx"
+        },
+        {
+          "angle_deg": 11.0,
+          "method": "ang",
+          "receive_c": 0.32,
+          "angle_c": 0.1725,
+          "array_key": "m45_s54108_a11_ang"
+        },
+        {
+          "angle_deg": 11.0,
+          "method": "angcal",
+          "receive_c": 0.32,
+          "angle_c": 0.1725,
+          "array_key": "m45_s54108_a11_angcal"
+        }
+      ]
+    },
+    "m45_s81000": {
+      "mouse": 45,
+      "start_frame": 81000,
+      "angles_deg": [
+        "3.7",
+        "11"
+      ],
+      "shape": [
+        901,
+        91
+      ],
+      "spacing_um": [
+        19.99999999999913,
+        99.99999999999964
+      ],
+      "flow_pixels": 44197,
+      "background_pixels": 4708,
+      "conditions": [
+        {
+          "angle_deg": 3.7,
+          "method": "rx",
+          "receive_c": 0.32,
+          "angle_c": 0.0583,
+          "array_key": "m45_s81000_a3.7_rx"
+        },
+        {
+          "angle_deg": 3.7,
+          "method": "ang",
+          "receive_c": 0.32,
+          "angle_c": 0.0583,
+          "array_key": "m45_s81000_a3.7_ang"
+        },
+        {
+          "angle_deg": 3.7,
+          "method": "angcal",
+          "receive_c": 0.32,
+          "angle_c": 0.0583,
+          "array_key": "m45_s81000_a3.7_angcal"
+        },
+        {
+          "angle_deg": 11.0,
+          "method": "rx",
+          "receive_c": 0.32,
+          "angle_c": 0.1725,
+          "array_key": "m45_s81000_a11_rx"
+        },
+        {
+          "angle_deg": 11.0,
+          "method": "ang",
+          "receive_c": 0.32,
+          "angle_c": 0.1725,
+          "array_key": "m45_s81000_a11_ang"
+        },
+        {
+          "angle_deg": 11.0,
+          "method": "angcal",
+          "receive_c": 0.32,
+          "angle_c": 0.1725,
+          "array_key": "m45_s81000_a11_angcal"
+        }
+      ]
+    },
+    "m45_s108216": {
+      "mouse": 45,
+      "start_frame": 108216,
+      "angles_deg": [
+        "3.7",
+        "11"
+      ],
+      "shape": [
+        901,
+        91
+      ],
+      "spacing_um": [
+        19.99999999999913,
+        99.99999999999964
+      ],
+      "flow_pixels": 47176,
+      "background_pixels": 182,
+      "conditions": [
+        {
+          "angle_deg": 3.7,
+          "method": "rx",
+          "receive_c": 0.32,
+          "angle_c": 0.0583,
+          "array_key": "m45_s108216_a3.7_rx"
+        },
+        {
+          "angle_deg": 3.7,
+          "method": "ang",
+          "receive_c": 0.32,
+          "angle_c": 0.0583,
+          "array_key": "m45_s108216_a3.7_ang"
+        },
+        {
+          "angle_deg": 3.7,
+          "method": "angcal",
+          "receive_c": 0.32,
+          "angle_c": 0.0583,
+          "array_key": "m45_s108216_a3.7_angcal"
+        },
+        {
+          "angle_deg": 11.0,
+          "method": "rx",
+          "receive_c": 0.32,
+          "angle_c": 0.1725,
+          "array_key": "m45_s108216_a11_rx"
+        },
+        {
+          "angle_deg": 11.0,
+          "method": "ang",
+          "receive_c": 0.32,
+          "angle_c": 0.1725,
+          "array_key": "m45_s108216_a11_ang"
+        },
+        {
+          "angle_deg": 11.0,
+          "method": "angcal",
+          "receive_c": 0.32,
+          "angle_c": 0.1725,
+          "array_key": "m45_s108216_a11_angcal"
+        }
+      ]
+    }
+  },
+  "source_sha256": {
+    "ulm_window_replication\\mouse43_s30000\\reference\\arrays.npz": "8ef5910fc73a1a67cd48511aac4e17d8efa6e396e80c809d16849cd3967c8c4a",
+    "ulm_window_replication\\mouse43_s30000\\pair_2.8\\arrays.npz": "b7d6b8556d4f892f63a742eb76b9c98ff5133f14f28053c64b5889c78dea8a88",
+    "ulm_window_replication\\mouse43_s30000\\pair_11\\arrays.npz": "c75f11c8abaa0eb4961ad8d981433864da473b1d9a00f18019d61735efa8519a",
+    "ulm43_1200\\arrays.npz": "c620f272c9acade36671f7eb094d81943d9ffe91cbebfbcd426ab3840ac9c3c6",
+    "ulm43_pair_2.8\\arrays.npz": "b00b413aae63fd847eb123008277734f632925ac7d941705f1e66075c6f0fcd3",
+    "ulm43_pair_11_iqplain\\arrays.npz": "e9e8835a1d7adff5d5cd23b9932859a7503cdedfc2e5754c31df9f6253ad8f00",
+    "ulm_window_replication\\mouse43_s90000\\reference\\arrays.npz": "ce2f728ae731035cd7d5b6b6632d79a71d383ccccff421b4b41ae89cc7cc1845",
+    "ulm_window_replication\\mouse43_s90000\\pair_2.8\\arrays.npz": "a95ad46319cb061217eae0a0f747497fbcfd20b118711a08aa9d755ed7127354",
+    "ulm_window_replication\\mouse43_s90000\\pair_11\\arrays.npz": "6cb1cba5628ade126f5c90f30a05df550f2b44e039203162f6c42512908d989e",
+    "ulm_window_replication\\mouse43_s120000\\reference\\arrays.npz": "9da47b1daaf2372338e9d86b62734552d33d4afc190a4089938ff16d20d38bb1",
+    "ulm_window_replication\\mouse43_s120000\\pair_2.8\\arrays.npz": "921dc797e584f4acc6a05bc9f00a134b69a18ff895e95e4c1df90f0283fd19b1",
+    "ulm_window_replication\\mouse43_s120000\\pair_11\\arrays.npz": "40f1da73f5bb6fd29af0ef77e42c1dc48ba37b0882c68f70475258317b5d21e5",
+    "ulm_window_replication\\mouse45_s26892\\reference\\arrays.npz": "b0c102dd2819e3237c3b98c503fbdcb4c2f9758e2786ff3cefdcf25a538b1a95",
+    "ulm_window_replication\\mouse45_s26892\\pair_3.7\\arrays.npz": "0069ed2e8efcd4cef7ac4134b4548adf524cbf751d50b975be88cba262537ec3",
+    "ulm_window_replication\\mouse45_s26892\\pair_11\\arrays.npz": "5f53e329edc8c6e147c66a84dc0dc2db55cd0b7ae7f20a429c7f0a2710d89675",
+    "ulm45_replication\\reference\\arrays.npz": "e927d4d105fd57bc195c86c499abf9525cd1d74c07b7896f34c90092661f6247",
+    "ulm45_replication\\pair_3.7\\arrays.npz": "f8014ce71e1146a67e204f07d49ac5985373e84f90b503c0362c5639bd1c5643",
+    "ulm45_replication\\pair_11\\arrays.npz": "4095955a0362ade03dee6e9c29ccf61f919ae283435ee9c878a383d035561059",
+    "ulm_window_replication\\mouse45_s81000\\reference\\arrays.npz": "249e77921fa733c9e3e5d22f1d9b102b527e7b2b343caf8b2456d5e8390f9764",
+    "ulm_window_replication\\mouse45_s81000\\pair_3.7\\arrays.npz": "e20ddbc0ca2724c26c2ab93792f653182e4ae5cfc389f75814e75e87dab7ff5c",
+    "ulm_window_replication\\mouse45_s81000\\pair_11\\arrays.npz": "447a4332aa4aea3b8b2b70de05298a3bc749093f4f1a808aab54728202532306",
+    "ulm_window_replication\\mouse45_s108216\\reference\\arrays.npz": "a51f678badc2203fecd4781843fe9152ed3c301d4083442329543bc28ba1909c",
+    "ulm_window_replication\\mouse45_s108216\\pair_3.7\\arrays.npz": "3d6f426ac6bbe9774990fe9cde190272315874b33da2e7e297a3bbaadbb1e96b",
+    "ulm_window_replication\\mouse45_s108216\\pair_11\\arrays.npz": "c5c896ab3f70368561f219d79a3c77b7ce910394d6b27452bbc38ba41dea7522"
+  },
+  "primary_comparison": "two iterations of 3x3-square pixel erosion at the widest steering pair",
+  "sensitivity_erosions": [
+    [
+      "pixels",
+      1
+    ],
+    [
+      "pixels",
+      2
+    ],
+    [
+      "pixels",
+      3
+    ],
+    [
+      "physical_um",
+      20
+    ],
+    [
+      "physical_um",
+      40
+    ],
+    [
+      "physical_um",
+      80
+    ],
+    [
+      "physical_um",
+      120
+    ],
+    [
+      "physical_um",
+      160
+    ]
+  ],
+  "all_48_baseline_scores_checked": true,
+  "baseline_checks": [
+    {
+      "condition": "m43_s30000_a2.8_rx",
+      "saved_auc": 0.46847838163375854,
+      "exact_auc": 0.46847829438315114,
+      "difference": -8.725060740566448e-08
+    },
+    {
+      "condition": "m43_s30000_a2.8_ang",
+      "saved_auc": 0.4205944240093231,
+      "exact_auc": 0.4205945266353223,
+      "difference": 1.026259991987466e-07
+    },
+    {
+      "condition": "m43_s30000_a2.8_angcal",
+      "saved_auc": 0.42104336619377136,
+      "exact_auc": 0.4210435454578436,
+      "difference": 1.792640722531047e-07
+    },
+    {
+      "condition": "m43_s30000_a11_rx",
+      "saved_auc": 0.4463980197906494,
+      "exact_auc": 0.4463980266995053,
+      "difference": 6.908855876286424e-09
+    },
+    {
+      "condition": "m43_s30000_a11_ang",
+      "saved_auc": 0.4082357883453369,
+      "exact_auc": 0.40823584867943896,
+      "difference": 6.033410204775436e-08
+    },
+    {
+      "condition": "m43_s30000_a11_angcal",
+      "saved_auc": 0.4065660536289215,
+      "exact_auc": 0.40656594254487133,
+      "difference": -1.1108405018056544e-07
+    },
+    {
+      "condition": "m43_s60000_a2.8_rx",
+      "saved_auc": 0.4645403027534485,
+      "exact_auc": 0.4645401914021576,
+      "difference": -1.1135129091011109e-07
+    },
+    {
+      "condition": "m43_s60000_a2.8_ang",
+      "saved_auc": 0.41959550976753235,
+      "exact_auc": 0.41959535159634465,
+      "difference": -1.5817118770300453e-07
+    },
+    {
+      "condition": "m43_s60000_a2.8_angcal",
+      "saved_auc": 0.4270906448364258,
+      "exact_auc": 0.42709049474193467,
+      "difference": -1.5009449111369477e-07
+    },
+    {
+      "condition": "m43_s60000_a11_rx",
+      "saved_auc": 0.44341471791267395,
+      "exact_auc": 0.4434149077272215,
+      "difference": 1.8981454752431404e-07
+    },
+    {
+      "condition": "m43_s60000_a11_ang",
+      "saved_auc": 0.4056835472583771,
+      "exact_auc": 0.4056835404650697,
+      "difference": -6.793307361085965e-09
+    },
+    {
+      "condition": "m43_s60000_a11_angcal",
+      "saved_auc": 0.4080120027065277,
+      "exact_auc": 0.40801189433264906,
+      "difference": -1.0837387864892634e-07
+    },
+    {
+      "condition": "m43_s90000_a2.8_rx",
+      "saved_auc": 0.4564139246940613,
+      "exact_auc": 0.4564146280854824,
+      "difference": 7.033914211085346e-07
+    },
+    {
+      "condition": "m43_s90000_a2.8_ang",
+      "saved_auc": 0.42113128304481506,
+      "exact_auc": 0.42113388600511714,
+      "difference": 2.6029603020782943e-06
+    },
+    {
+      "condition": "m43_s90000_a2.8_angcal",
+      "saved_auc": 0.4101901352405548,
+      "exact_auc": 0.4101968174204355,
+      "difference": 6.682179880701522e-06
+    },
+    {
+      "condition": "m43_s90000_a11_rx",
+      "saved_auc": 0.462812215089798,
+      "exact_auc": 0.4628143004399286,
+      "difference": 2.0853501306317135e-06
+    },
+    {
+      "condition": "m43_s90000_a11_ang",
+      "saved_auc": 0.43070295453071594,
+      "exact_auc": 0.4307030804204171,
+      "difference": 1.258897011635618e-07
+    },
+    {
+      "condition": "m43_s90000_a11_angcal",
+      "saved_auc": 0.4261380136013031,
+      "exact_auc": 0.4261425603291181,
+      "difference": 4.5467278150246315e-06
+    },
+    {
+      "condition": "m43_s120000_a2.8_rx",
+      "saved_auc": null,
+      "exact_auc": null,
+      "difference": null
+    },
+    {
+      "condition": "m43_s120000_a2.8_ang",
+      "saved_auc": null,
+      "exact_auc": null,
+      "difference": null
+    },
+    {
+      "condition": "m43_s120000_a2.8_angcal",
+      "saved_auc": null,
+      "exact_auc": null,
+      "difference": null
+    },
+    {
+      "condition": "m43_s120000_a11_rx",
+      "saved_auc": null,
+      "exact_auc": null,
+      "difference": null
+    },
+    {
+      "condition": "m43_s120000_a11_ang",
+      "saved_auc": null,
+      "exact_auc": null,
+      "difference": null
+    },
+    {
+      "condition": "m43_s120000_a11_angcal",
+      "saved_auc": null,
+      "exact_auc": null,
+      "difference": null
+    },
+    {
+      "condition": "m45_s26892_a3.7_rx",
+      "saved_auc": 0.5407909154891968,
+      "exact_auc": 0.5407910508628498,
+      "difference": 1.353736530651517e-07
+    },
+    {
+      "condition": "m45_s26892_a3.7_ang",
+      "saved_auc": 0.4452628493309021,
+      "exact_auc": 0.4452629494089845,
+      "difference": 1.0007808237677551e-07
+    },
+    {
+      "condition": "m45_s26892_a3.7_angcal",
+      "saved_auc": 0.46340638399124146,
+      "exact_auc": 0.4634061452645697,
+      "difference": -2.387266717640557e-07
+    },
+    {
+      "condition": "m45_s26892_a11_rx",
+      "saved_auc": 0.5119054317474365,
+      "exact_auc": 0.5119053306573775,
+      "difference": -1.0109005899039403e-07
+    },
+    {
+      "condition": "m45_s26892_a11_ang",
+      "saved_auc": 0.4433388411998749,
+      "exact_auc": 0.4433388759890559,
+      "difference": 3.478918103594353e-08
+    },
+    {
+      "condition": "m45_s26892_a11_angcal",
+      "saved_auc": 0.4556989073753357,
+      "exact_auc": 0.4556989107920702,
+      "difference": 3.4167345064339827e-09
+    },
+    {
+      "condition": "m45_s54108_a3.7_rx",
+      "saved_auc": 0.5185862183570862,
+      "exact_auc": 0.5185862794541772,
+      "difference": 6.109709105306393e-08
+    },
+    {
+      "condition": "m45_s54108_a3.7_ang",
+      "saved_auc": 0.42740195989608765,
+      "exact_auc": 0.42740194487308314,
+      "difference": -1.5023004507064286e-08
+    },
+    {
+      "condition": "m45_s54108_a3.7_angcal",
+      "saved_auc": 0.44027021527290344,
+      "exact_auc": 0.44027016947006975,
+      "difference": -4.580283369248761e-08
+    },
+    {
+      "condition": "m45_s54108_a11_rx",
+      "saved_auc": 0.4835933446884155,
+      "exact_auc": 0.4835932983452004,
+      "difference": -4.634321515428752e-08
+    },
+    {
+      "condition": "m45_s54108_a11_ang",
+      "saved_auc": 0.41981518268585205,
+      "exact_auc": 0.41981498560532726,
+      "difference": -1.970805247886176e-07
+    },
+    {
+      "condition": "m45_s54108_a11_angcal",
+      "saved_auc": 0.43023812770843506,
+      "exact_auc": 0.43023802635770786,
+      "difference": -1.013507271996339e-07
+    },
+    {
+      "condition": "m45_s81000_a3.7_rx",
+      "saved_auc": 0.48718002438545227,
+      "exact_auc": 0.4871797855738545,
+      "difference": -2.3881159777472405e-07
+    },
+    {
+      "condition": "m45_s81000_a3.7_ang",
+      "saved_auc": 0.4198039174079895,
+      "exact_auc": 0.4198041929901823,
+      "difference": 2.755821927880042e-07
+    },
+    {
+      "condition": "m45_s81000_a3.7_angcal",
+      "saved_auc": 0.42800262570381165,
+      "exact_auc": 0.4280026036782215,
+      "difference": -2.202559012953742e-08
+    },
+    {
+      "condition": "m45_s81000_a11_rx",
+      "saved_auc": 0.46695205569267273,
+      "exact_auc": 0.4669522524172447,
+      "difference": 1.9672457196584503e-07
+    },
+    {
+      "condition": "m45_s81000_a11_ang",
+      "saved_auc": 0.3969935476779938,
+      "exact_auc": 0.39699363718120856,
+      "difference": 8.95032147840702e-08
+    },
+    {
+      "condition": "m45_s81000_a11_angcal",
+      "saved_auc": 0.41679859161376953,
+      "exact_auc": 0.4167986082394786,
+      "difference": 1.6625709087225715e-08
+    },
+    {
+      "condition": "m45_s108216_a3.7_rx",
+      "saved_auc": 0.4272315800189972,
+      "exact_auc": 0.4272394978262368,
+      "difference": 7.917807239632424e-06
+    },
+    {
+      "condition": "m45_s108216_a3.7_ang",
+      "saved_auc": 0.4331202208995819,
+      "exact_auc": 0.4331299370885177,
+      "difference": 9.716188935804393e-06
+    },
+    {
+      "condition": "m45_s108216_a3.7_angcal",
+      "saved_auc": 0.44446516036987305,
+      "exact_auc": 0.44447283681216193,
+      "difference": 7.6764422888842e-06
+    },
+    {
+      "condition": "m45_s108216_a11_rx",
+      "saved_auc": 0.42594948410987854,
+      "exact_auc": 0.42596929524604615,
+      "difference": 1.981113616761343e-05
+    },
+    {
+      "condition": "m45_s108216_a11_ang",
+      "saved_auc": 0.4189874827861786,
+      "exact_auc": 0.41900204890920506,
+      "difference": 1.4566123026471534e-05
+    },
+    {
+      "condition": "m45_s108216_a11_angcal",
+      "saved_auc": 0.39349493384361267,
+      "exact_auc": 0.39350808382731395,
+      "difference": 1.314998370127718e-05
+    }
+  ],
+  "precision_note": "Saved baseline tables used float32 rank sums. This analysis uses exact integer pair counts and independently checks float64 ranks; small numerical differences are retained in baseline_checks.",
+  "all_nonempty_strata_checked_against_independent_rankdata_auc": true,
+  "integer_encoding": "For each flow pixel: number of lower background scores plus number of lower-or-equal background scores. Divide the subset mean by twice the background count.",
+  "interpretation": "Descriptive PD-mask sensitivity only. Cores are geometric interiors of PD masks, not independently identified vessel centres. Same recordings and background; windows within each animal are repeated observations."
+}

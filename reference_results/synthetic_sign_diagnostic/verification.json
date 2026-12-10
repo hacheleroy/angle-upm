@@ -1,0 +1,19 @@
+{
+  "files_sha256": {
+    "diagnostic_maps.npz": "3855ad397d0b43e34fea8305b0242d7ff494b7002f5bc4c5d8bb6984fca422d6",
+    "direction_scores.csv": "fa1cc58f9bf118e8ca8341b1156bf9bfd02347e3b08c751c19cd9daf8cadeb10",
+    "fig_synthetic_sign_diagnostic.pdf": "c344d331d09588b445fa530b4c84642b40951950e271ae4b286ffd3b6466aada",
+    "fig_synthetic_sign_diagnostic.png": "254432d27a78a1ff845f5d8b2f4ea6b87bf99760a460e2cc4a79418a6217df87",
+    "historical_coarse_maps.npz": "58f14aa8daea380d5f7ad85138a05837bc4c50af191b919f3c474831bccfb7c7",
+    "protocol.json": "078e0146fb5da910706d617774f81d7b646e547f3115b3926caadbc65fd3602a",
+    "README.txt": "6132a56ae6225aba823f1c296d21cd6f41bb5ecaaae9fd1b70e6816ed3ec2fa6",
+    "rf_truth.json": "c645f062b2e0d5a735ba333f6e182ae352c02d516c5bcae69b19fa5fd9fee2c6",
+    "summary.json": "a7dbcb04139b8fa62eb50eb568e73957c800496174ac2560c1de868571ae3224"
+  },
+  "scope": "Supporting analysis; original eleven main manuscript figures and original headline results retained.",
+  "fresh_DAS_and_mach_checked": true,
+  "isolated_target_configuration_checks": 24,
+  "all_signs_correct": true,
+  "max_lateral_error_um": 16.00000000000634,
+  "original_coarse_failures_retained": true
+}

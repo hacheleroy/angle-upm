@@ -71,7 +71,7 @@ The reported GPU runs used CuPy 14.2.0 and mach-beamform 0.1.3. The noise sweep 
     python scripts/make_synthetic.py --out results/synthetic/rf.npy
     python scripts/run_mbtrace.py --rf results/synthetic/rf.npy --preset synthetic --out results/synthetic_gpu
     python scripts/run_mbtrace.py --rf "$MBTRACE" --out results/mbtrace_cal
-    python scripts/validate_mach_angle_upm.py --preset synthetic --rf results/synthetic/rf.npy --out results/mach_synthetic
+    python scripts/diagnose_synthetic_sign.py --rf results/synthetic/rf.npy --mach required --out results/synthetic_sign_diagnostic
     python scripts/validate_mach_angle_upm.py --preset mbtrace --rf "$MBTRACE" --max-frames 100 --wrap-diagnostic --out results/mach_mbtrace_wrap_products
     python scripts/run_angle_upm_noise.py --trials 8192 --seed 20261208 --out results/angle_upm_noise
 
@@ -207,3 +207,51 @@ The scoring references are the original full-angle runs `results/ulm43_1200` and
 All three durations per animal are retained in the compact inputs and score table. Figure 10 shows the first quarter and full length. PD is divided by frame count and displayed relative to a common longest-prefix peak mean power within each animal; the CFI display mask is -25 dB using that reference. All velocity panels use +/-37 mm/s. UPM is divided by `2*pi*n_pairs`, shown unmasked at +/-0.03, positive toward the probe. No spatial smoothing is applied. Phase calibration is fitted to the first quarter and frozen. The scores retain the original full-angle masks (> -20 dB flow, < -35 dB background) and phase reference, and remain internally defined diagnostic comparisons, not vessel truth.
 
 See [SUBMISSION_REVISION.md](SUBMISSION_REVISION.md) for the 10 December 2026 figure-numbering change.
+
+## Focused synthetic sign diagnostic
+
+The original 40-by-41 comparison grid has 102.564 micrometre lateral spacing. It misses the narrow isolated-target responses: its nearest lateral points are 30.769 and 41.026 micrometres from the two isolated targets. The archived coarse comparison is retained in `reference_results/mach_synthetic`; its old automatic check examined only mach. The corrected validator checks every beamformer and records the UPM peak coordinates, local Kasai sign and PD support. A coarse-grid run can therefore fail explicitly; it should not be used as a reliable direction-validation pass.
+
+The focused follow-up reuses the original 40-frame RF, without generating new RF. It adds a 2 micrometre lateral lattice around the target groups, retains all original grid points and depths, and freezes the coarse-grid clutter projector. It evaluates both phase-product conventions at angle offsets 0.10 and 0.0526, with shared and separate mach projectors. All 24 isolated-target/configuration checks recovered the expected direction; lateral errors were 4-16 micrometres. These are repeated checks of one acquisition, not independent trials. The coherent pair is reported separately and does not establish two-target separation. Neither the beamformer nor UPM sign formula was changed.
+
+The derived maps, coordinates, exact protocol, historical comparison maps and all scored rows are in `reference_results/synthetic_sign_diagnostic`. Rebuild its diagnostic figure on CPU:
+
+```bash
+python scripts/diagnose_synthetic_sign.py \
+  --replot reference_results/synthetic_sign_diagnostic \
+  --out results/synthetic_sign_diagnostic_plot
+```
+
+For a full fresh GPU reconstruction, after the legacy RF is available:
+
+```bash
+python scripts/diagnose_synthetic_sign.py \
+  --rf results/synthetic/rf.npy --mach required \
+  --out results/synthetic_sign_diagnostic
+```
+
+The original RF SHA-256 is `6c8cd246f7fdc118a73249ab19d6f79caa2c8d092e1f27f4fa2d8723ee4db823`; it is not distributed. `--saved-comparison results/mach_synthetic/arrays.npz` optionally includes the historical coarse comparison in the output. A required but unavailable mach reconstruction fails with an explicit incomplete status. The saved-map CPU plot requires no RF or GPU.
+
+## PD-mask core/rim AUC sensitivity
+
+This analysis uses the eight original mouse windows, at receive offset 0.32 and the narrowest/widest steering pairs. The full-angle PD flow mask (> -20 dB) is partitioned into eroded cores and remaining rims. Every stratum uses the unchanged < -35 dB background pixels. Erosions use one, two or three iterations of a 3-by-3 square, and physical radii of 20, 40, 80, 120 and 160 micrometres. Physical distance is measured between pixel centres with the actual 20-by-100 micrometre map spacing. Outside the image is non-flow. No threshold fitting or beamforming occurs.
+
+The compact `core_rim_inputs.npz` stores the two fixed masks and exact integer U-statistic counts for every original flow pixel and method, conditional on the unchanged background. This preserves ties and allows all erosions and conditional AUCs to be recalculated without full UPM maps. It cannot redefine the background threshold or supply vessel truth. Original map hashes are in `protocol.json`.
+
+```bash
+python scripts/analyze_mask_core_rim.py \
+  --reference reference_results/mask_core_rim \
+  --out results/mask_core_rim
+```
+
+To rebuild the compact inputs from the full saved runs:
+
+```bash
+python scripts/analyze_mask_core_rim.py --results results --out results/mask_core_rim
+```
+
+All 48 baseline conditions reproduce the saved float32-rank AUC calculation. The new exact-integer calculations are checked against float64 rank sums, including every nonempty core and rim; their weighted mean equals the whole-mask AUC. Small differences from saved AUCs (at most 0.000020) come from the original float32 rank-sum precision and are retained in `baseline_checks`. The original score tables are unchanged.
+
+At ±11 degrees, two square erosions retain 79.6-88.9% of flow pixels. Angle-UPM core AUC is 0.392-0.438 before calibration and 0.391-0.450 after calibration, below 0.5 in every scoreable window. Core AUC is lower than rim AUC in six of seven windows before calibration and five after calibration. Angle-UPM core AUC stays below 0.5 for all tested erosions. The eighth window has no eligible background and remains undefined. The figure and 816-row score table retain every setting and failure.
+
+These geometric cores are not independently identified vessel centres. The result does not support attributing low AUC mainly to mask-boundary penalties, but does not identify noise, displacement or phase errors as its cause. Internally defined signed-CNR improvements and reduced background fluctuations remain valid observations. An independently estimated localization reference would address a different question.
