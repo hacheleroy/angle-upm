@@ -159,11 +159,11 @@ def main():
         "simus_sensitivity": sensitivity_checks,
         "simus_froc": {"analysis": froc_checks, "figure": froc_plots.make_figure(ROOT/'reference_results/simus_froc',args.out)},
     }
-    names = ("fig01_listing", "fig02_gate", "fig03_width", "fig04_robustness", "fig_synthetic_direction", "fig_simus_validation", "fig_simus_froc",
+    names = ("fig02_gate", "fig03_width", "fig04_robustness", "fig_synthetic_direction", "fig_simus_validation", "fig_simus_froc",
              "fig_mbtrace_matched", "fig_steering_span_paper", "fig_ulm43_matched_maps", "fig_mouse_accumulation", "fig_noise_matched_width")
     report = {"figures": {str(i): {suffix: {"file": f"{name}.{suffix}", "sha256": sha256(args.out / f"{name}.{suffix}")}
                                           for suffix in ("pdf", "png")} for i, name in enumerate(names, 1)},
-              "listing": listing_checks, "model_sigma": summary["sigma"], "score_checks": score_checks,
+              "legacy_listing": {"checks": listing_checks, "files": {suffix: {"file": f"fig01_listing.{suffix}", "sha256": sha256(args.out / f"fig01_listing.{suffix}")} for suffix in ("pdf", "png")}}, "model_sigma": summary["sigma"], "score_checks": score_checks,
               "derived_inputs_sha256": sha256(ROOT / "reference_results/presentation/presentation_inputs.npz"),
               "versions": {"numpy": np.__version__, "scipy": scipy.__version__, "matplotlib": matplotlib.__version__},
               "source_tables": {str(p.relative_to(ROOT)).replace('\\', '/'): sha256(p) for p in (

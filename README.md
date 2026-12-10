@@ -6,14 +6,14 @@ This repository accompanies *Angle-domain ultrasound phase microscopy on the out
 
 ## Rebuild the manuscript figures
 
-All twelve figures can be rebuilt on CPU from the point-target model and the supplied derived map arrays and score tables. From the repository root:
+All eleven manuscript figures can be rebuilt on CPU from the point-target model and the supplied derived map arrays and score tables. From the repository root:
 
 ```bash
 python -m pip install -r requirements-figures.txt
 python paper/reproduce_figures.py
 ```
 
-This writes PDF and PNG versions of Figures 1-12, regenerated theory tables, and a numerical-check/hash manifest to `results/paper_figures`. It requires neither raw recordings nor a GPU. [REPRODUCE.md](REPRODUCE.md) maps each figure to its source and gives the separate commands for reconstruction from the original RF/IQ recordings.
+This writes PDF and PNG versions of Figures 1-11, an extra unnumbered legacy code listing, regenerated theory tables, and a numerical-check/hash manifest to `results/paper_figures`. It requires neither raw recordings nor a GPU. [REPRODUCE.md](REPRODUCE.md) maps each figure to its source and gives the separate commands for reconstruction from the original RF/IQ recordings.
 
 ## CPU quick start
 
@@ -38,7 +38,7 @@ python -m pip install -r requirements-validation.txt
 python scripts/validate_simus_targets.py --out results/simus_validation
 ```
 
-The saved reference results include the full separation curve, unmatched peaks, unequal amplitudes and both UPM phase-product conventions. The pair detector is applied before matching to target coordinates. The [revised Figure 6](paper/figures/fig_simus_validation.pdf) shows successful and failed pairs, the full separation curve and detector sensitivity. Appendix Table A1 reports thresholds and axial offsets for both phase-product conventions. The [detection-versus-false-response figure](paper/figures/fig_simus_froc.pdf) and Table A2 add a two-dimensional detector sweep and leave-one-noise-field-out selection. Run `python scripts/analyze_simus_froc.py` to repeat that analysis from the same bundled profiles. Run `python scripts/analyze_simus_sensitivity.py` to regenerate that analysis directly from the bundled derived profiles. At a training budget of 0.5 false responses per profile, held-out 80 micrometre complete-pair counts were 20/32 and 13/32 for Angle-UPM under the arXiv and Research Square conventions, with observed mean false counts 0.375 and 0.531. Our receive-UPM implementation and Doppler power recovered no pairs at this training budget. The pooled ranking changes with the budget and convention. The results show conditional close-pair separation, with failures at larger spacings; they do not establish a universal resolution limit. The original `make_synthetic.py` example is a separate legacy direction check.
+The saved reference results include the full separation curve, unmatched peaks, unequal amplitudes and both UPM phase-product conventions. The pair detector is applied before matching to target coordinates. The [revised Figure 5](paper/figures/fig_simus_validation.pdf) shows successful and failed pairs, the full separation curve and detector sensitivity. Appendix Table A1 reports thresholds and axial offsets for both phase-product conventions. The [detection-versus-false-response figure](paper/figures/fig_simus_froc.pdf) and Table A2 add a two-dimensional detector sweep and leave-one-noise-field-out selection. Run `python scripts/analyze_simus_froc.py` to repeat that analysis from the same bundled profiles. Run `python scripts/analyze_simus_sensitivity.py` to regenerate that analysis directly from the bundled derived profiles. At a training budget of 0.5 false responses per profile, held-out 80 micrometre complete-pair counts were 20/32 and 13/32 for Angle-UPM under the arXiv and Research Square conventions, with observed mean false counts 0.375 and 0.531. Our receive-UPM implementation and Doppler power recovered no pairs at this training budget. The pooled ranking changes with the budget and convention. The results show conditional close-pair separation, with failures at larger spacings; they do not establish a universal resolution limit. The original `make_synthetic.py` example is a separate legacy direction check.
 
 The longer mouse comparison uses contiguous fourfold recordings, fixed block filtering and calibration, and complex lag-one sums for conventional color Doppler. Its commands and figure sources are in [REPRODUCE.md](REPRODUCE.md).
 
@@ -51,3 +51,5 @@ With the bundled delay-and-sum beamformer, positive stored `P_UPM` denotes motio
 Software citation metadata is in [CITATION.cff](CITATION.cff). The code is distributed under the [MIT license](LICENSE). The delay-and-sum implementation builds on the processing conventions in [Angle-NSI](https://github.com/hacheleroy/angle_domain_NSI), also distributed under the MIT license. The original datasets are distributed by their respective providers. PyMUST is an external optional dependency with its own LGPL license; it is not vendored into this repository.
 
 The primary phase-product convention is pinned to the Methods of [arXiv:2505.21384v3](https://arxiv.org/abs/2505.21384v3) (16 March 2026; the ordering is already present in v1, 27 May 2025). The alternative is [Research Square v1](https://doi.org/10.21203/rs.3.rs-9488223/v1).
+
+See [SUBMISSION_REVISION.md](SUBMISSION_REVISION.md) for the 10 December 2026 figure-numbering change.

@@ -2,16 +2,6 @@
   "figures": {
     "1": {
       "pdf": {
-        "file": "fig01_listing.pdf",
-        "sha256": "a8375dfa6ff1a4b69211ca4f901a890aa1ef3c8bbe30cf2b4d8dd0fdb70fa973"
-      },
-      "png": {
-        "file": "fig01_listing.png",
-        "sha256": "d741a2a3c22237af205722cfb33e28f39ead963ada336d32f24db3f4bbef25ae"
-      }
-    },
-    "2": {
-      "pdf": {
         "file": "fig02_gate.pdf",
         "sha256": "f2b00cdb947c2285e0192b720bb6840604bb9190776beb83ebe56dd4aecc4e0f"
       },
@@ -20,7 +10,7 @@
         "sha256": "aaeaa3f34e482181c65c52493c012a08570e5bd9f0eed8437b4e9981a7597e68"
       }
     },
-    "3": {
+    "2": {
       "pdf": {
         "file": "fig03_width.pdf",
         "sha256": "223f343735439c31dd4076754b2e4422b681504921ecabea0b0d0a622e2e2abc"
@@ -30,7 +20,7 @@
         "sha256": "fb970d71038cac58925357241bcec4b39ab5c91c60f502412b2472d6d611ba82"
       }
     },
-    "4": {
+    "3": {
       "pdf": {
         "file": "fig04_robustness.pdf",
         "sha256": "baa5b42bb133a7c36278728cbe0116fa3cdf9ed9eb1964974cdef6ecef2d0f7a"
@@ -40,7 +30,7 @@
         "sha256": "abf149fe0c89403a82009c3e5c5aa9fc9b8d859e07737b62ddf3da4302ed362a"
       }
     },
-    "5": {
+    "4": {
       "pdf": {
         "file": "fig_synthetic_direction.pdf",
         "sha256": "82033a18c6428c83ed5245441ea82117b04d952464184dc84e18771edf342b77"
@@ -50,7 +40,7 @@
         "sha256": "4c048935ea22f0af49bb11333da416291e1318d6fe5c5ff41e5c5006ea0d7b11"
       }
     },
-    "6": {
+    "5": {
       "pdf": {
         "file": "fig_simus_validation.pdf",
         "sha256": "f569fc4f4eda46b3580ac88e1e9ae300d92b77791459bf838ca445ef3b60d97a"
@@ -60,7 +50,7 @@
         "sha256": "073c7583cea687186a041250bc242faa4e6ba0af6f3cf538208d1966c8cad99a"
       }
     },
-    "7": {
+    "6": {
       "pdf": {
         "file": "fig_simus_froc.pdf",
         "sha256": "fd958dc46e1f32c98fa27c68c0213041b7b872d2c3fe11d2bde4c8aa73794c2b"
@@ -70,7 +60,7 @@
         "sha256": "2150f20ac3549e16471491761c6696cce9ae961422ec03b5844127bbdcc9d517"
       }
     },
-    "8": {
+    "7": {
       "pdf": {
         "file": "fig_mbtrace_matched.pdf",
         "sha256": "e5cac7eecf4ace8f580bacb4f2a5985ec9fe2f9d0651bcdce9907214e0284334"
@@ -80,7 +70,7 @@
         "sha256": "2774cfd9e16a093f5dfb238d858e5cb3061eefffa123facc6c0d933844551522"
       }
     },
-    "9": {
+    "8": {
       "pdf": {
         "file": "fig_steering_span_paper.pdf",
         "sha256": "5a7710c3f6194b5ee540c21d158b4df653b3231ece6fb3dc2e8330dea1dd7a0f"
@@ -90,7 +80,7 @@
         "sha256": "93425434c34f98868dc875a83b8a49e1329b2744a8ce8d425e04e1ed412837bf"
       }
     },
-    "10": {
+    "9": {
       "pdf": {
         "file": "fig_ulm43_matched_maps.pdf",
         "sha256": "2c9a3aec260cd9249d92c3fc85edb5c997596f49b177134f64075131645011f1"
@@ -100,7 +90,7 @@
         "sha256": "265d1dca03e279c84a3e3afc472313cf5b0cf7bac6285dd43afe24d5ce82abf1"
       }
     },
-    "11": {
+    "10": {
       "pdf": {
         "file": "fig_mouse_accumulation.pdf",
         "sha256": "2cd7876742b0f581745ae200dcff16ebe019389798c246ab92263c57a9efecbf"
@@ -110,7 +100,7 @@
         "sha256": "bd5e5a5c7c93277721338b6d56babeca60da49b4ba349c03e6c6924f8f404306"
       }
     },
-    "12": {
+    "11": {
       "pdf": {
         "file": "fig_noise_matched_width.pdf",
         "sha256": "9ed4581dad4df95783b07e9ba23d9808d6d5c714fccf2da9a16c17d6a4b165e4"
@@ -121,8 +111,20 @@
       }
     }
   },
-  "listing": {
-    "listing_matches_core": true
+  "legacy_listing": {
+    "checks": {
+      "listing_matches_core": true
+    },
+    "files": {
+      "pdf": {
+        "file": "fig01_listing.pdf",
+        "sha256": "a8375dfa6ff1a4b69211ca4f901a890aa1ef3c8bbe30cf2b4d8dd0fdb70fa973"
+      },
+      "png": {
+        "file": "fig01_listing.png",
+        "sha256": "d741a2a3c22237af205722cfb33e28f39ead963ada336d32f24db3f4bbef25ae"
+      }
+    }
   },
   "model_sigma": {
     "rx": 0.23607054972691413,
