@@ -4,16 +4,18 @@ Angle-domain ultrasound phase microscopy forms the UPM fields from the complex i
 
 This repository accompanies *Angle-domain ultrasound phase microscopy on the output of standard plane-wave beamformers* by Henri Leroy.
 
+The current manuscript is formatted as a Note: four main figures and seven supplementary figures. The scripts retain their original eleven asset IDs. See the [Note layout mapping](REPRODUCE.md#note-layout-10-december-2026) for current figure and table labels. The conversion changes presentation; the pinned v4 numerical snapshot and figure assets are retained.
+
 ## Rebuild the manuscript figures
 
-All eleven manuscript figures can be rebuilt on CPU from the point-target model and the supplied derived map arrays and score tables. From the repository root:
+All eleven figure assets used by the Note and its supplement can be rebuilt on CPU from the point-target model and the supplied derived map arrays and score tables. From the repository root:
 
 ```bash
 python -m pip install -r requirements-figures.txt
 python paper/reproduce_figures.py
 ```
 
-This writes PDF and PNG versions of Figures 1-11, an extra unnumbered legacy code listing, regenerated theory tables, and a numerical-check/hash manifest to `results/paper_figures`. It requires neither raw recordings nor a GPU. [REPRODUCE.md](REPRODUCE.md) maps each figure to its source and gives the separate commands for reconstruction from the original RF/IQ recordings.
+This writes PDF and PNG versions of the eleven stable figure assets, an extra unnumbered legacy code listing, regenerated theory tables, and a numerical-check/hash manifest to `results/paper_figures`. It requires neither raw recordings nor a GPU. [REPRODUCE.md](REPRODUCE.md) maps each figure to its source and gives the separate commands for reconstruction from the original RF/IQ recordings.
 
 ## CPU quick start
 
