@@ -4,25 +4,28 @@ This repository accompanies the manuscript. The original data providers distribu
 
 ## Note layout (11 December 2026)
 
-The manuscript is a Note with seven main figures and four supplementary figures. The main text includes the SIMUS direction scene, MBTrace, and the original mouse 43 comparison alongside the quantitative steering analysis. The rendering scripts and pinned v4 numerical archive retain the eleven original asset IDs. Later references to Figures 1-11 in this guide use those stable IDs; journal numbering is mapped here.
+The Note has six main figures and four supplementary figures. Figure 1 combines the gate structure and matched-width noise sweep. The SIMUS direction scene, MBTrace, the original mouse 43 comparison and the quantitative steering analysis remain in the main text.
+
+The original eleven rendering asset IDs are retained; the combined gate/noise figure is asset 12. Later references to Figures 1-11 in this guide refer to those historical asset IDs. Journal numbering is mapped here.
 
 | Note/supplement label | Stable asset ID | Output stem |
 | --- | --- | --- |
-| Figure 1 | 1 | `fig02_gate` |
-| Figure 2 | 11 | `fig_noise_matched_width` |
-| Figure 3 | 4 | `fig_synthetic_direction` |
-| Figure 4 | 6 | `fig_simus_froc` |
-| Figure 5 | 7 | `fig_mbtrace_matched` |
-| Figure 6 | 9 | `fig_ulm43_matched_maps` |
-| Figure 7 | 8 | `fig_steering_span_paper` |
+| Figure 1 | 12 | `fig_gate_noise` |
+| Figure 2 | 4 | `fig_synthetic_direction` |
+| Figure 3 | 6 | `fig_simus_froc` |
+| Figure 4 | 7 | `fig_mbtrace_matched` |
+| Figure 5 | 9 | `fig_ulm43_matched_maps` |
+| Figure 6 | 8 | `fig_steering_span_paper` |
 | Figure S1 | 2 | `fig03_width` |
 | Figure S2 | 3 | `fig04_robustness` |
 | Figure S3 | 5 | `fig_simus_validation` |
 | Figure S4 | 10 | `fig_mouse_accumulation` |
 
-Figure 6 shows the original 1,200-frame mouse 43 window beginning at frame 60,000. Conventional color Doppler, receive UPM and both uncalibrated and calibrated Angle-UPM use the same three transmits. The UPM maps share color limits and remain unmasked; their annotated CNR and AUC use the fixed full-angle PD masks. This is the same original window used in the steering analysis, rather than a new acquisition or independent vessel reference.
+The combined figure uses the same narrowband tables and saved 8,192-realization noise sweep as the earlier standalone figures. Run `python scripts/plot_gate_noise.py` to rebuild it alone, or use the full command below. Its numerical checks are saved in `paper/figures/gate_noise_checks.json` and in the full figure manifest. The [v5 presentation release](https://github.com/hacheleroy/angle-upm/releases/tag/angle-upm-paper-v5) includes the plotting addition; the numerical results and acquisitions from v4 are unchanged.
 
-The former Appendix Tables A1 and A2 are Supplementary Tables S3 and S4; S1 and S2 contain the angular-moment and implementation summaries. No numerical result, plotting asset or reconstruction protocol changed in this revision.
+Figure 5 shows the original 1,200-frame mouse 43 window beginning at frame 60,000. Conventional color Doppler, receive UPM and both uncalibrated and calibrated Angle-UPM use the same three transmits. The UPM maps share color limits and remain unmasked; their annotated CNR and AUC use the fixed full-angle PD masks. This is the same original window used in the steering analysis, rather than a new acquisition or independent vessel reference.
+
+The former Appendix Tables A1 and A2 are Supplementary Tables S3 and S4; S1 and S2 contain the angular-moment and implementation summaries.
 
 SIMUS scatterers advance between frames and are held fixed across transmits within each frame. The direction scene shows three moving target groups: two isolated scatterers and a coherent pair. Expected directions are recovered, but no method meets the complete 120-micrometre pair criterion in this scene. The RF localization/separation results exclude motion during sequential firing. Physical firing order and inter-transmit intervals were not independently verified for the experimental recordings, and their effect was not evaluated. The Note reports conditional sparse-target separation and internally referenced microbubble comparisons; it does not establish label-free vascular super-resolution.
 
@@ -35,7 +38,7 @@ python -m pip install -r requirements-figures.txt
 python paper/reproduce_figures.py
 ```
 
-The output directory is `results/paper_figures`; use `--out /another/directory` to change it. All eleven manuscript PDF/PNG figure pairs are generated without LaTeX, a GPU, raw channel recordings or a separate download. The model is recalculated for Figures 1-3. The empirical figures are redrawn from compact derived inputs in `reference_results/presentation`, `reference_results/simus_validation` and `reference_results/mouse_accumulation`. Those inputs are the output of beamforming and temporal filtering, not raw data. Rebuilding the figures and repeating the full RF/IQ reconstruction are separate stages.
+The output directory is `results/paper_figures`; use `--out /another/directory` to change it. The build generates ten current manuscript PDF/PNG figure pairs and the two historical standalone gate/noise pairs, without LaTeX, a GPU, raw channel recordings or a separate download. The model is recalculated for Figures 1-3. The empirical figures are redrawn from compact derived inputs in `reference_results/presentation`, `reference_results/simus_validation` and `reference_results/mouse_accumulation`. Those inputs are the output of beamforming and temporal filtering, not raw data. Rebuilding the figures and repeating the full RF/IQ reconstruction are separate stages.
 
 | Figure | Output stem | Source and validation |
 | --- | --- | --- |
@@ -50,6 +53,7 @@ The output directory is `results/paper_figures`; use `--out /another/directory` 
 | 9 | `fig_ulm43_matched_maps` | Original mouse 43 window beginning at frame 60,000. Panel (a) uses the same three transmits as UPM (-11, 0, +11 degrees), with Kasai velocity `c0 * frame_rate * phase / (4*pi*fc)` and the three-transmit PD > -25 dB display mask. UPM maps are unmasked. Scoring retains the fixed nine-angle PD masks and phase reference; map CNR/AUC must agree with the saved table. |
 | 10 | `fig_mouse_accumulation` | Contiguous 1x/4x recordings in mice 43 and 45, fixed display settings and initial full-angle PD scoring masks. `reference_results/mouse_accumulation` contains all three prefix durations and validates annotated metrics. |
 | 11 | `fig_noise_matched_width` | `reference_results/angle_upm_noise/noise_sweep.csv`, with simulation settings in the adjacent JSON file. The nominal noiseless width is fixed. |
+| 12 | `fig_gate_noise` | Combined gate structure and matched-width noise sweep, from the same regenerated narrowband tables and `reference_results/angle_upm_noise/noise_sweep.csv`; numerical check report in `paper/figures/gate_noise_checks.json`. |
 
 `figure_manifest.json` records every figure hash, package versions, input-table hashes, the compact input hash and numerical checks. PDF creation timestamps are suppressed. The original map/statistical figures are drawn by `scripts/prepare_submission_figures.py`; `plot_simus_validation.py` and `plot_mouse_accumulation.py` draw the two additional validation figures. The build script also regenerates the theory panels. It checks the legacy code listing and saves it as an extra, unnumbered illustration; it is not part of the manuscript figure set. The reference manifest records the files used for the manuscript. Font/rendering differences between platforms may affect file hashes; the numerical comparisons are checked independently of image hashes.
 
@@ -416,6 +420,6 @@ python scripts/diagnose_synthetic_sign.py \
   --out results/simus_sign_diagnostic_plot
 ```
 
-The eleven-figure CPU build also reconstructs the two supporting sampling
+The CPU figure build also reconstructs the two supporting sampling
 plots and current SIMUS sign plot, verifies every saved sampling/scene score,
-and records their hashes separately from the eleven manuscript figures.
+and records their hashes separately from the current and historical presentation assets.

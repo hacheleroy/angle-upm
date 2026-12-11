@@ -1,0 +1,35 @@
+{
+  "source": "unchanged narrowband-model tables and saved matched-width noise sweep",
+  "nominal_noiseless_noise_sweep_width_um": 6.16,
+  "noise_realizations_per_condition": 8192,
+  "noise_at_30_db": {
+    "Receive": {
+      "center_correct": 0.8209228515625,
+      "off_gate_any": 0.0,
+      "width_at_p_correct_half_um": 6.149112516708103
+    },
+    "Angle +/-4 deg": {
+      "center_correct": 0.4759521484375,
+      "off_gate_any": 0.00033976236979166665,
+      "width_at_p_correct_half_um": null
+    },
+    "Angle +/-11 deg": {
+      "center_correct": 0.8079833984375,
+      "off_gate_any": 0.0,
+      "width_at_p_correct_half_um": 6.055647615679796
+    },
+    "Angle +/-18 deg": {
+      "center_correct": 0.826416015625,
+      "off_gate_any": 0.0,
+      "width_at_p_correct_half_um": 6.148401644738712
+    }
+  },
+  "gate_widths_um": {
+    "a18_1": 4.115128597768675,
+    "rx_1": 3.035094846713966,
+    "a18_2": 8.375261726928962,
+    "rx_2": 6.1951935998000005,
+    "a18_3": 12.955404856401767,
+    "rx_3": 9.595299853120407
+  }
+}

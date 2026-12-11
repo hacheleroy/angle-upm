@@ -29,6 +29,7 @@ import plot_mouse_accumulation as accumulation_plots
 import analyze_simus_sensitivity as sensitivity_analysis
 import analyze_simus_froc as froc_analysis
 import plot_simus_froc as froc_plots
+import plot_gate_noise as gate_noise_plots
 import score_simus_scene as scene_analysis
 import analyze_sampling_roi as roi_analysis
 from angle_upm.core import upm_phase_sums
@@ -149,6 +150,7 @@ def main():
     data = plots.load_presentation_inputs(ROOT / "reference_results/presentation/presentation_inputs.npz")
     rows = plots.read_csv(ROOT / "reference_results/ulm_window_replication/fixed_mask_scores.csv")
     score_checks = {
+        "gate_noise": gate_noise_plots.make_figure(theory_dir, ROOT / "reference_results/angle_upm_noise/noise_sweep.csv", args.out),
         "steering": plots.steering(rows, plots.read_csv(ROOT / "reference_results/ulm_window_replication/paired_gap_changes.csv"), args.out),
         "invivo": plots.invivo(data, rows, args.out),
         "synthetic": plots.synthetic(data, args.out),
@@ -189,7 +191,7 @@ def main():
                                'min_lateral_error_um':min(r['lateral_error_um'] for r in fine),
                                'max_lateral_error_um':max(r['lateral_error_um'] for r in fine)}
     names = ("fig02_gate", "fig03_width", "fig04_robustness", "fig_synthetic_direction", "fig_simus_validation", "fig_simus_froc",
-             "fig_mbtrace_matched", "fig_steering_span_paper", "fig_ulm43_matched_maps", "fig_mouse_accumulation", "fig_noise_matched_width")
+             "fig_mbtrace_matched", "fig_steering_span_paper", "fig_ulm43_matched_maps", "fig_mouse_accumulation", "fig_noise_matched_width", "fig_gate_noise")
     report = {"figures": {str(i): {suffix: {"file": f"{name}.{suffix}", "sha256": sha256(args.out / f"{name}.{suffix}")}
                                           for suffix in ("pdf", "png")} for i, name in enumerate(names, 1)},
               "legacy_listing": {"checks": listing_checks, "files": {suffix: {"file": f"fig01_listing.{suffix}", "sha256": sha256(args.out / f"fig01_listing.{suffix}")} for suffix in ("pdf", "png")}}, "model_sigma": summary["sigma"], "score_checks": score_checks,
@@ -215,7 +217,7 @@ def main():
                                                 for p in sorted((args.out/directory).iterdir())
                                                 if p.suffix in ('.pdf','.png')}
     (args.out / "figure_manifest.json").write_text(json.dumps(report, indent=2) + "\n", newline='\n')
-    print(f"Regenerated all {len(names)} manuscript figures in {args.out}")
+    print(f"Regenerated all {len(names)} current and historical figure assets in {args.out}")
 
 
 if __name__ == "__main__":
