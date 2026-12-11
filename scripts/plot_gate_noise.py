@@ -42,8 +42,8 @@ def make_figure(theory_dir: Path, noise_csv: Path, out: Path):
             axes[1].plot([-width/2,width/2],[velocity+shift]*2,color=theory_colors[key],lw=3)
     axes[0].set(xlabel=r'$\Delta x$ ($\mu$m)',ylabel=r'$\tan\varepsilon=|Z|/(c|U|)$',xlim=(-15,15),ylim=(0,1.2))
     axes[1].set(xlabel=r'$\Delta x$ ($\mu$m)',ylabel=r'$v_z$ (mm/s)',xlim=(-8,8),ylim=(.4,4.3),yticks=(1,2,3))
-    axes[0].set_title('(a) Quadrature angle',loc='left',fontsize=9)
-    axes[1].set_title(r'(b) Gate support, $p=-2\pi$',loc='left',fontsize=9)
+    axes[0].set_title('(a) Phase parameter',loc='left',fontsize=9)
+    axes[1].set_title(r'(b) Nonzero response region, $p=-2\pi$',loc='left',fontsize=9)
     axes[0].legend(fontsize=7,frameon=False,loc='upper center')
     axes[1].legend(handles=[Line2D([],[],color=theory_colors[k],lw=3,label=theory_labels[k]) for k in ('a18','rx')],
                    fontsize=7,frameon=False,loc='upper right')
@@ -62,8 +62,8 @@ def make_figure(theory_dir: Path, noise_csv: Path, out: Path):
             ax.plot(snr,values,'o-',color=color,lw=1,ms=2.6,label=label)
         row=next(row for row in subset if float(row['compound_reference_snr_db'])==30)
         at_30[domain]={key:float(row[key]) if row[key] else None for key in keys}
-    for ax,title,ylabel in zip(axes[2:],('(c) Correct trigger near axis','(d) Off-gate activation','(e) Central width'),
-                              ('Correct-trigger probability','Probability of any trigger',r'Width at $P(\mathrm{correct})>0.5$ ($\mu$m)')):
+    for ax,title,ylabel in zip(axes[2:],('(c) Correct response near target','(d) Response outside target region','(e) Width above 50% correct'),
+                              ('Correct-direction\nresponse probability','Probability of\nnonzero response',r'Width at $P(\mathrm{correct})>0.5$ ($\mu$m)')):
         ax.set(xlabel='Reference SNR (dB)',ylabel=ylabel,xlim=(0,60),xticks=(0,20,40,60))
         ax.set_title(title,loc='left',fontsize=8)
         ax.axvline(30,color='.6',lw=.6,ls=':')

@@ -20,3 +20,10 @@ fresh synthetic DAS/mach audit uses the new SIMUS RF under both conventions.
 Historical fixture outputs remain explicitly labelled. The controlled SIMUS
 pair study, MBTrace analysis, original mouse steering/window scores and noise
 sweep are unchanged; current source and hash manifests identify the replacement.
+
+
+## Final Note figure terminology and reproducibility release v6 (11 December 2026)
+
+The current Note has six main and four supplementary figures, with stable rendering asset IDs mapped in REPRODUCE.md. The displayed normalized phase sum is labelled normalized signed UPM response. Noise and detector labels use the terminology in the revised manuscript. Supplementary Figure S2(a) now cites Eq. (S19). Figure 6 uses Signed CNR, ROC AUC and Score values, avoiding an ambiguous Absolute qualifier.
+
+Five plotting scripts, the figure PDFs/PNGs and the rendering manifest are updated. All twelve current and historical assets rebuild on CPU from the bundled inputs with numerical reference checks. All RF/IQ processing code, derived inputs, thresholds, sample coordinates and numerical results are unchanged. The v6 archive incorporates these label corrections directly; the separate v5 figure-label update ZIP is no longer needed.

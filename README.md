@@ -4,7 +4,7 @@ Angle-domain ultrasound phase microscopy forms the UPM fields from the complex i
 
 This repository accompanies *Angle-domain ultrasound phase microscopy on the output of standard plane-wave beamformers* by Henri Leroy.
 
-The current manuscript is formatted as a Note: six main figures and four supplementary figures. The scripts retain the original eleven asset IDs and add the combined gate/noise figure as asset 12. See the [Note layout mapping](REPRODUCE.md#note-layout-11-december-2026) for current figure and table labels. The v5 presentation release adds the combined figure and its CPU plotting script; the numerical results from v4 are unchanged.
+The current manuscript is formatted as a Note: six main figures and four supplementary figures. The scripts retain the original eleven asset IDs and add the combined gate/noise figure as asset 12. See the [Note layout mapping](REPRODUCE.md#note-layout-11-december-2026) for current figure and table labels. The [v6 reproducibility release](https://github.com/hacheleroy/angle-upm/releases/tag/angle-upm-paper-v6) includes the final figure terminology, the corrected equation reference in Figure S2(a), and the simplified Figure 6 labels. It rebuilds the current figures directly, without a separate label-update archive. Scientific processing, inputs, thresholds and numerical results are unchanged from v5.
 
 ## Rebuild the manuscript figures
 
@@ -49,7 +49,7 @@ The longer mouse comparison uses contiguous fourfold recordings, fixed block fil
 
 ## Output convention
 
-With the bundled delay-and-sum beamformer, positive stored `P_UPM` denotes motion away from the probe. The manuscript displays the negative of the stored phase sum divided by `2π` times the number of frame pairs, so positive displayed values indicate motion toward the probe. This normalized phase-product sum is called the signed gated fraction. It is a signed active-pair fraction only under the ideal gate assumptions; arbitrary complex fields can have non-integer residues. It is not a calibrated velocity.
+With the bundled delay-and-sum beamformer, positive stored `P_UPM` denotes motion away from the probe. The manuscript displays the negative of the stored phase sum divided by `2π` times the number of frame pairs, so positive displayed values indicate motion toward the probe. This normalized phase-product sum is called the normalized signed UPM response. It is a signed active-pair fraction only under the ideal gate assumptions; arbitrary complex fields can have non-integer residues. It is not a calibrated velocity.
 
 ## Citation and license
 

@@ -21,7 +21,7 @@ The original eleven rendering asset IDs are retained; the combined gate/noise fi
 | Figure S3 | 5 | `fig_simus_validation` |
 | Figure S4 | 10 | `fig_mouse_accumulation` |
 
-The combined figure uses the same narrowband tables and saved 8,192-realization noise sweep as the earlier standalone figures. Run `python scripts/plot_gate_noise.py` to rebuild it alone, or use the full command below. Its numerical checks are saved in `paper/figures/gate_noise_checks.json` and in the full figure manifest. The [v5 presentation release](https://github.com/hacheleroy/angle-upm/releases/tag/angle-upm-paper-v5) includes the plotting addition; the numerical results and acquisitions from v4 are unchanged.
+The combined figure uses the same narrowband tables and saved 8,192-realization noise sweep as the earlier standalone figures. Run `python scripts/plot_gate_noise.py` to rebuild it alone, or use the full command below. Its numerical checks are saved in `paper/figures/gate_noise_checks.json` and in the full figure manifest. The [v6 reproducibility release](https://github.com/hacheleroy/angle-upm/releases/tag/angle-upm-paper-v6) includes the current terminology and all final figure-label corrections. Figure S2(a) cites Eq. (S19); Figure 6 uses Signed CNR and ROC AUC. The versioned archive rebuilds these figures directly, without a separate label-update ZIP. Scientific processing, numerical results and acquisitions are unchanged from v5.
 
 Figure 5 shows the original 1,200-frame mouse 43 window beginning at frame 60,000. Conventional color Doppler, receive UPM and both uncalibrated and calibrated Angle-UPM use the same three transmits. The UPM maps share color limits and remain unmasked; their annotated CNR and AUC use the fixed full-angle PD masks. This is the same original window used in the steering analysis, rather than a new acquisition or independent vessel reference.
 
@@ -55,7 +55,7 @@ The output directory is `results/paper_figures`; use `--out /another/directory` 
 | 11 | `fig_noise_matched_width` | `reference_results/angle_upm_noise/noise_sweep.csv`, with simulation settings in the adjacent JSON file. The nominal noiseless width is fixed. |
 | 12 | `fig_gate_noise` | Combined gate structure and matched-width noise sweep, from the same regenerated narrowband tables and `reference_results/angle_upm_noise/noise_sweep.csv`; numerical check report in `paper/figures/gate_noise_checks.json`. |
 
-`figure_manifest.json` records every figure hash, package versions, input-table hashes, the compact input hash and numerical checks. PDF creation timestamps are suppressed. The original map/statistical figures are drawn by `scripts/prepare_submission_figures.py`; `plot_simus_validation.py` and `plot_mouse_accumulation.py` draw the two additional validation figures. The build script also regenerates the theory panels. It checks the legacy code listing and saves it as an extra, unnumbered illustration; it is not part of the manuscript figure set. The reference manifest records the files used for the manuscript. Font/rendering differences between platforms may affect file hashes; the numerical comparisons are checked independently of image hashes.
+`figure_manifest.json` records every figure hash, package versions, input-table hashes, the compact input hash and numerical checks. PDF creation timestamps are suppressed. The original map/statistical figures are drawn by `scripts/prepare_submission_figures.py`; `plot_simus_validation.py` and `plot_mouse_accumulation.py` draw the two additional validation figures. The build script also regenerates the theory panels. It checks the legacy code listing and saves it as an extra, unnumbered illustration; it is not part of the manuscript figure set. The current rendering manifest is `paper/figures/figure_manifest.json`; historical manifests in `reference_results` retain provenance for the unchanged analysis inputs. Font/rendering differences between platforms may affect file hashes; the numerical comparisons are checked independently of image hashes.
 
 To rebuild the compact map input after the full saved runs are available, run:
 
@@ -77,7 +77,7 @@ The bundled supplement `reference_results/presentation/color_doppler_inputs.npz`
 
 At each lateral position, each row is accepted only where its PD exceeds -25 dB relative to the peak PD power in the corresponding saved map, matching panel (a)'s display reference. The circular mean uses the argument of the sum of accepted unit phasors. Velocity is that phase times `sound_speed * frame_rate / (4*pi*center_frequency)`, converted to mm/s, with the same sign as panel (a). These are equal-row means: the original lag-one correlation magnitudes were not saved, so this is not a power-weighted complex-correlation sum. It does not average wrapped phases across temporal frames. Empty positions and undefined circular means remain gaps.
 
-The dashed green trace uses a separate right axis in mm/s, with the acquisition Nyquist limits (+/-23.696 mm/s); its zero aligns with the left UPM axis. UPM remains the unmasked arithmetic mean of the same three rows in signed gated fraction. The axes have different units and do not calibrate UPM as velocity. MBTrace retains every third lateral sample for all displayed curves; synthetic uses every sample. The full 8,002 conventional profile rows, accepted row counts and gaps are supplied in `reference_results/presentation/color_doppler_profiles.csv`. The CPU figure builder recalculates and checks them independently of the image hashes. Tests cover the circular mean across +/-pi and rejection of rows below the PD mask.
+The dashed green trace uses a separate right axis in mm/s, with the acquisition Nyquist limits (+/-23.696 mm/s); its zero aligns with the left UPM axis. UPM remains the unmasked arithmetic mean of the same three rows in normalized signed UPM response. The axes have different units and do not calibrate UPM as velocity. MBTrace retains every third lateral sample for all displayed curves; synthetic uses every sample. The full 8,002 conventional profile rows, accepted row counts and gaps are supplied in `reference_results/presentation/color_doppler_profiles.csv`. The CPU figure builder recalculates and checks them independently of the image hashes. Tests cover the circular mean across +/-pi and rejection of rows below the PD mask.
 
 ## Setup
 
@@ -402,7 +402,7 @@ AUCs are 0.459676, 0.443191 and 0.458564, respectively, using 5,304 flow
 cells and 411 background cells. Using integration step 2 instead of 1 um
 changes these cell-mean AUCs by at most 0.0021. All coarse/fine shared values
 agree exactly; fresh coarse maps differ from the archive by at most
-4.1e-9 signed gated fraction. Neither finer sampling nor signed cell averaging
+4.1e-9 normalized signed UPM response. Neither finer sampling nor signed cell averaging
 raises AUC to 0.5 in these profiles or this ROI. This restricted sampling
 check does not replace the whole-map and repeated-window comparisons.
 

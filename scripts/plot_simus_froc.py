@@ -58,7 +58,7 @@ def make_figure(reference, out):
                 ax.scatter(float(base['mean_false_responses']), float(base['resolved_pair_fraction']),
                            s=55, marker='*', facecolor=color, edgecolor='black', linewidth=.4, zorder=5)
             ax.set(xlim=(-.035, 2.05), ylim=(-.035, 1.035), xticks=(0, .5, 1, 1.5, 2),
-                   yticks=(0, .25, .5, .75, 1), xlabel='Mean false responses / profile', ylabel='Resolved-pair fraction')
+                   yticks=(0, .25, .5, .75, 1), xlabel='Mean false detections / profile', ylabel='Resolved-pair fraction')
             ax.grid(color='.91', lw=.5)
             ax.spines[['top', 'right']].set_visible(False)
             ax.tick_params(labelsize=7)
@@ -68,8 +68,8 @@ def make_figure(reference, out):
         ax.set_title(title, loc='left', fontsize=8, fontweight='bold')
     handles = [Line2D([], [], color=color, lw=1.5, label=label) for _, color, label in methods]
     fig.legend(handles=handles, loc='upper center', bbox_to_anchor=(.52, 1.005), ncol=3, frameon=False, fontsize=8)
-    handles = [Line2D([], [], color='.3', lw=1.25, label='Same-data envelope'),
-               Line2D([], [], color='.3', lw=0, marker='D', ms=4, label='Held-out noise fields'),
+    handles = [Line2D([], [], color='.3', lw=1.25, label='Threshold sweep (same data)'),
+               Line2D([], [], color='.3', lw=0, marker='D', ms=4, label='Test noise realizations'),
                Line2D([], [], color='.3', lw=0, marker='*', ms=7, label='Original detector')]
     fig.legend(handles=handles, loc='lower center', bbox_to_anchor=(.52, -.006), ncol=3, frameon=False, fontsize=7.5)
     fig.subplots_adjust(left=.08, right=.985, bottom=.145, top=.895, hspace=.48, wspace=.32)

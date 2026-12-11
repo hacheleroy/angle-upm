@@ -54,7 +54,7 @@ def make_figure(reference, out):
         ax.set_xlabel('Lateral position (mm)', fontsize=8)
     for j, (label, ticks) in enumerate((('Mean Doppler power (dB)', (-40, -20, 0)),
                                        ('Velocity (mm/s)', (-37, 0, 37)),
-                                       ('Angle-UPM signed gated fraction', (-.03, 0, .03)))):
+                                       ('Normalized signed\nAngle-UPM response', (-.03, 0, .03)))):
         box = [(.09, .03, .24, .012), (.405, .03, .24, .012), (.72, .03, .24, .012)][j]
         bar = fig.colorbar(images[j], cax=fig.add_axes(box), orientation='horizontal', ticks=ticks)
         bar.set_label(label, fontsize=7); bar.ax.tick_params(labelsize=7)

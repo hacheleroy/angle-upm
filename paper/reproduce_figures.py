@@ -79,8 +79,8 @@ def theory(folder, out):
             axes[1].plot([-width / 2, width / 2], [velocity + shift] * 2, color=THEORY_COLORS[key], lw=3)
     axes[0].set(xlabel=r"$\Delta x$ ($\mu$m)", ylabel=r"$\tan\varepsilon=|Z|/(c|U|)$", xlim=(-15, 15), ylim=(0, 1.2))
     axes[1].set(xlabel=r"$\Delta x$ ($\mu$m)", ylabel=r"$v_z$ (mm/s)", xlim=(-8, 8), ylim=(.4, 4.3), yticks=(1, 2, 3))
-    axes[0].set_title("(a) Quadrature angle", loc="left", fontsize=9)
-    axes[1].set_title(r"(b) Gate support, $P_{\rm UPM}=-2\pi$", loc="left", fontsize=9)
+    axes[0].set_title("(a) Phase parameter", loc="left", fontsize=9)
+    axes[1].set_title(r"(b) Nonzero response region, $P_{\rm UPM}=-2\pi$", loc="left", fontsize=9)
     axes[0].legend(fontsize=7, loc="upper center", frameon=False)
     handles = [Line2D([], [], color=THEORY_COLORS[k], lw=3, label=THEORY_LABELS[k]) for k in ("a18", "rx")]
     axes[1].legend(handles=handles, fontsize=7, frameon=False, loc="upper right")
@@ -93,7 +93,7 @@ def theory(folder, out):
     for key, marker in zip(THEORY_COLORS, ("o", "s", "^", "D")):
         ax.plot(theory_data["v"], theory_data[key], color=THEORY_COLORS[key], lw=1.2, label=THEORY_LABELS[key])
         ax.plot(simulation["v"], simulation[key], ls="none", marker=marker, ms=4, mfc="white", color=THEORY_COLORS[key])
-    ax.set(xlabel=r"$v_z$ (mm/s)", ylabel=r"Gate width $W$ ($\mu$m)", yscale="log", xlim=(0, 4.3), ylim=(.5, 120))
+    ax.set(xlabel=r"$v_z$ (mm/s)", ylabel=r"Lateral response width $W$ ($\mu$m)", yscale="log", xlim=(0, 4.3), ylim=(.5, 120))
     ax.legend(fontsize=7, frameon=False, loc="lower right")
     style([ax])
     fig.tight_layout()
@@ -101,12 +101,12 @@ def theory(folder, out):
 
     phase, lateral, imbalance = [table(folder, file) for file in ("fig_shift_phase.dat", "fig_shift_lateral.dat", "fig_imb_profile.dat")]
     fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.6))
-    axes[0].plot(phase["d"], phase["pred"], color="black", lw=1, label="Eq. (16)")
+    axes[0].plot(phase["d"], phase["pred"], color="black", lw=1, label="Eq. (S19)")
     axes[0].plot(phase["d"], phase["sim"], ls="none", marker="s", ms=3, color=THEORY_COLORS["a18"], label="Model")
-    axes[0].set(xlabel=r"$\delta$ (deg)", ylabel=r"Gate centre ($\mu$m)")
+    axes[0].set(xlabel=r"$\delta$ (deg)", ylabel=r"Response centre ($\mu$m)")
     axes[1].fill_between(lateral["vx"], lateral["lo"], lateral["hi"], color=THEORY_COLORS["a18"], alpha=.2)
     axes[1].plot(lateral["vx"], lateral["pred"], color="black", lw=1, label=r"$\delta x/2$")
-    axes[1].plot(lateral["vx"], lateral["centre"], ls="none", marker="s", ms=3, color=THEORY_COLORS["a18"], label="Gate centre")
+    axes[1].plot(lateral["vx"], lateral["centre"], ls="none", marker="s", ms=3, color=THEORY_COLORS["a18"], label="Response centre")
     axes[1].set(xlabel=r"$v_x$ (mm/s)", ylabel=r"$\Delta x$ ($\mu$m)", ylim=(-6, 14))
     for column, color, label, line in (("g0", "black", "$g=0$", "-"), ("g05", THEORY_COLORS["a14"], "$g=0.05$", "-"),
                                         ("g10", THEORY_COLORS["a18"], "$g=0.10$", "--")):

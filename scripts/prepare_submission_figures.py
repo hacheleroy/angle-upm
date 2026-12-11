@@ -223,7 +223,7 @@ def steering(rows, gaps, out):
                 np.testing.assert_allclose(reduction, float(gap_rows[key][f"{method}_{metric}_gap_reduction"]), atol=1e-7)
                 axes[1, col].plot(j + dx * 2, reduction, marker=MARKERS[method], ms=4.5,
                                   color=COLORS[method], linestyle="none")
-    titles = ("(a) Absolute signed CNR", "(b) Absolute ROC AUC",
+    titles = ("(a) Signed CNR", "(b) ROC AUC",
               "(c) Signed-CNR gap change", "(d) AUC gap change")
     for ax, title in zip(axes.flat, titles):
         ax.set_title(title, loc="left", fontsize=9, fontweight="bold", pad=8)
@@ -246,7 +246,7 @@ def steering(rows, gaps, out):
         ax.text(4.5, -.25, "Mouse 45\n4/4 windows", transform=ax.get_xaxis_transform(), ha="center", fontsize=7.5)
     legend = [Line2D([], [], color=COLORS[m], marker=MARKERS[m], ls="-", label=LABELS[m], ms=4) for m in COLORS]
     fig.legend(handles=legend, loc="upper center", ncol=3, frameon=False, fontsize=8, bbox_to_anchor=(.52, 1.015))
-    fig.text(.52, .935, r"Absolute scores: filled = narrowest pair; open = $\pm11^\circ$", ha="center", fontsize=8)
+    fig.text(.52, .935, r"Score values: filled = narrowest pair; open = $\pm11^\circ$", ha="center", fontsize=8)
     fig.subplots_adjust(left=.10, right=.99, top=.86, bottom=.14, hspace=.33, wspace=.34)
     save(fig, out, "fig_steering_span_paper")
     return {"scoreable_windows": len(windows), "excluded_window": excluded[0],
@@ -297,7 +297,7 @@ def invivo(data, rows, out):
         ax.set_yticks((3, 6, 9, 11))
     fig.subplots_adjust(left=.075, right=.875, bottom=.10, top=.86, wspace=.48, hspace=.58)
     cax = fig.add_axes((.91, .13, .015, .68))
-    fig.colorbar(image, cax=cax).set_label("Signed gated fraction (+ toward probe)", fontsize=8)
+    fig.colorbar(image, cax=cax).set_label("Normalized signed\nUPM response (+ toward probe)", fontsize=8)
     cax.tick_params(labelsize=7)
     save(fig, out, "fig_ulm43_matched_maps")
     with (out / "ulm43_example_metrics.csv").open("w", newline="") as handle:
@@ -334,7 +334,7 @@ def mbtrace(data, out, profile_reference=None):
             ax.tick_params(labelleft=False)
         ax.tick_params(labelsize=7)
         bar = fig.colorbar(image, ax=ax, fraction=.05, pad=.035)
-        bar.set_label("Velocity (mm/s)" if j == 0 else "Signed gated fraction", fontsize=7)
+        bar.set_label("Velocity (mm/s)" if j == 0 else "Normalized signed\nUPM response", fontsize=7)
         bar.ax.tick_params(labelsize=6.5)
     legend_ax = fig.add_subplot(grid[1, :])
     ax = fig.add_subplot(grid[2, :])
@@ -349,7 +349,7 @@ def mbtrace(data, out, profile_reference=None):
         np.testing.assert_allclose(get("profile_x_mm")[::3], ref["x"], atol=6e-7)
         for profile, column in zip(profiles, ("rx", "ang", "cal")):
             np.testing.assert_allclose(profile[::3], ref[column], atol=6e-7)
-    ax.set(xlabel="Lateral position (mm)", ylabel="Signed gated fraction", xlim=(x[0], x[-1]))
+    ax.set(xlabel="Lateral position (mm)", ylabel="Normalized signed\nUPM response", xlim=(x[0], x[-1]))
     ax.set_title(f"(d) Three-row mean at depth {get('profile_z_mm').mean():.2f} mm", fontsize=8.5, loc="left")
     cfi_check = add_conventional_profile(ax, data, 'mbtrace', stride=3, legend_ax=legend_ax)
     ax.spines[["top", "right"]].set_visible(False)
@@ -385,7 +385,7 @@ def synthetic(data, out):
         ax.title.set_fontsize(8)
         ax.tick_params(labelsize=7)
         bar = fig.colorbar(image, ax=ax, fraction=.05, pad=.035)
-        bar.set_label("Velocity (mm/s)" if j == 0 else "Signed gated fraction", fontsize=7)
+        bar.set_label("Velocity (mm/s)" if j == 0 else "Normalized signed\nUPM response", fontsize=7)
         bar.ax.tick_params(labelsize=6.5)
     legend_ax = fig.add_subplot(grid[1, :])
     ax = fig.add_subplot(grid[2, :])
@@ -395,7 +395,7 @@ def synthetic(data, out):
     for target in (-.8, .4, 1.2, 1.32):
         ax.axvline(target, color=".65", lw=.55, ls=":")
     ax.axhline(0, color=".45", lw=.55)
-    ax.set(xlim=(x[0], x[-1]), xlabel="Lateral position (mm)", ylabel="Signed gated fraction")
+    ax.set(xlim=(x[0], x[-1]), xlabel="Lateral position (mm)", ylabel="Normalized signed\nUPM response")
     ax.set_title("(d) Three-row mean at depth 11.00 mm", fontsize=8.5, loc="left")
     cfi_check = add_conventional_profile(ax, data, 'synthetic', legend_ax=legend_ax)
     ax.spines[["top", "right"]].set_visible(False)
@@ -412,7 +412,7 @@ def noise(rows, out):
     labels = ("Receive UPM", r"Angle-UPM $\pm4^\circ$", r"Angle-UPM $\pm11^\circ$", r"Angle-UPM $\pm18^\circ$")
     fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.8))
     keys = ("center_correct", "off_gate_any", "width_at_p_correct_half_um")
-    titles = ("(a) Correct trigger near axis", "(b) Off-gate activation", "(c) Central width")
+    titles = ("(a) Correct response near target", "(b) Response outside target region", "(c) Width above 50% correct")
     at_30 = {}
     for domain, color, label in zip(domains, colors, labels):
         subset = sorted((r for r in rows if r["domain"] == domain), key=lambda r: float(r["compound_reference_snr_db"]))
@@ -430,8 +430,8 @@ def noise(rows, out):
         ax.grid(color=".9", lw=.5)
         ax.spines[["top", "right"]].set_visible(False)
         ax.axvline(30, color=".6", lw=.65, ls=":")
-    axes[0].set_ylabel("Correct-trigger probability", fontsize=8)
-    axes[1].set_ylabel("Probability of any trigger", fontsize=8)
+    axes[0].set_ylabel("Correct-direction\nresponse probability", fontsize=8)
+    axes[1].set_ylabel("Probability of\nnonzero response", fontsize=8)
     axes[2].set_ylabel(r"Width at P(correct) > 0.5 ($\mu$m)", fontsize=8)
     axes[0].axhline(.5, color=".4", lw=.65, ls="--")
     axes[2].axhline(float(rows[0]["noiseless_width_um"]), color=".4", lw=.65, ls="--")
