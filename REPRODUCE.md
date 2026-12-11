@@ -2,9 +2,9 @@
 
 This repository accompanies the manuscript. The original data providers distribute the raw channel recordings. The repository contains the analysis code and numerical reference outputs.
 
-## Note layout (10 December 2026)
+## Note layout (11 December 2026)
 
-The manuscript is a Note with five main figures and six supplementary figures. The SIMUS direction scene is Figure 3 of the main Note; MBTrace remains Figure S4. The rendering scripts and pinned v4 numerical archive retain the eleven original asset IDs. Later references to Figures 1-11 in this guide use those stable IDs; journal numbering is mapped here.
+The manuscript is a Note with seven main figures and four supplementary figures. The main text includes the SIMUS direction scene, MBTrace, and the original mouse 43 comparison alongside the quantitative steering analysis. The rendering scripts and pinned v4 numerical archive retain the eleven original asset IDs. Later references to Figures 1-11 in this guide use those stable IDs; journal numbering is mapped here.
 
 | Note/supplement label | Stable asset ID | Output stem |
 | --- | --- | --- |
@@ -12,13 +12,15 @@ The manuscript is a Note with five main figures and six supplementary figures. T
 | Figure 2 | 11 | `fig_noise_matched_width` |
 | Figure 3 | 4 | `fig_synthetic_direction` |
 | Figure 4 | 6 | `fig_simus_froc` |
-| Figure 5 | 8 | `fig_steering_span_paper` |
+| Figure 5 | 7 | `fig_mbtrace_matched` |
+| Figure 6 | 9 | `fig_ulm43_matched_maps` |
+| Figure 7 | 8 | `fig_steering_span_paper` |
 | Figure S1 | 2 | `fig03_width` |
 | Figure S2 | 3 | `fig04_robustness` |
 | Figure S3 | 5 | `fig_simus_validation` |
-| Figure S4 | 7 | `fig_mbtrace_matched` |
-| Figure S5 | 9 | `fig_ulm43_matched_maps` |
-| Figure S6 | 10 | `fig_mouse_accumulation` |
+| Figure S4 | 10 | `fig_mouse_accumulation` |
+
+Figure 6 shows the original 1,200-frame mouse 43 window beginning at frame 60,000. Conventional color Doppler, receive UPM and both uncalibrated and calibrated Angle-UPM use the same three transmits. The UPM maps share color limits and remain unmasked; their annotated CNR and AUC use the fixed full-angle PD masks. This is the same original window used in the steering analysis, rather than a new acquisition or independent vessel reference.
 
 The former Appendix Tables A1 and A2 are Supplementary Tables S3 and S4; S1 and S2 contain the angular-moment and implementation summaries. No numerical result, plotting asset or reconstruction protocol changed in this revision.
 
