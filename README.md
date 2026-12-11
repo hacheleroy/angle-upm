@@ -4,7 +4,7 @@ Angle-domain ultrasound phase microscopy forms the UPM fields from the complex i
 
 This repository accompanies *Angle-domain ultrasound phase microscopy on the output of standard plane-wave beamformers* by Henri Leroy.
 
-The current manuscript is formatted as a Note: five main figures and six supplementary figures. The scripts retain their original eleven asset IDs. See the [Note layout mapping](REPRODUCE.md#note-layout-10-december-2026) for current figure and table labels. The conversion changes presentation; the pinned v4 numerical snapshot and figure assets are retained.
+The current manuscript is formatted as a Note: seven main figures and four supplementary figures. The scripts retain their original eleven asset IDs. See the [Note layout mapping](REPRODUCE.md#note-layout-11-december-2026) for current figure and table labels. The conversion changes presentation; the pinned v4 numerical snapshot and figure assets are retained.
 
 ## Rebuild the manuscript figures
 
@@ -40,10 +40,10 @@ python -m pip install -r requirements-validation.txt
 python scripts/validate_simus_targets.py --out results/simus_validation
 ```
 
-The saved reference results include the full separation curve, unmatched peaks, unequal amplitudes and both UPM phase-product conventions. The pair detector is applied before matching to target coordinates. The [revised Figure 5](paper/figures/fig_simus_validation.pdf) shows successful and failed pairs, the full separation curve and detector sensitivity. Appendix Table A1 reports thresholds and axial offsets for both phase-product conventions. The [detection-versus-false-response figure](paper/figures/fig_simus_froc.pdf) and Table A2 add a two-dimensional detector sweep and leave-one-noise-field-out selection. Run `python scripts/analyze_simus_froc.py` to repeat that analysis from the same bundled profiles. Run `python scripts/analyze_simus_sensitivity.py` to regenerate that analysis directly from the bundled derived profiles. At a training budget of 0.5 false responses per profile, held-out 80 micrometre complete-pair counts were 20/32 and 13/32 for Angle-UPM under the arXiv and Research Square conventions, with observed mean false counts 0.375 and 0.531. Our receive-UPM implementation and Doppler power recovered no pairs at this training budget. The pooled ranking changes with the budget and convention. The results show conditional close-pair separation, with failures at larger spacings; they do not establish a universal resolution limit. Figure 4 uses a separate independent SIMUS scene with moving targets and static clutter.
+The saved reference results include the full separation curve, unmatched peaks, unequal amplitudes and both UPM phase-product conventions. The pair detector is applied before matching to target coordinates. The [supplementary SIMUS validation figure](paper/figures/fig_simus_validation.pdf) shows successful and failed pairs, the full separation curve and detector sensitivity. Supplementary Table S3 reports thresholds and axial offsets for both phase-product conventions. The [detection-versus-false-response figure](paper/figures/fig_simus_froc.pdf) and Supplementary Table S4 add a two-dimensional detector sweep and leave-one-noise-field-out selection. Run `python scripts/analyze_simus_froc.py` to repeat that analysis from the same bundled profiles. Run `python scripts/analyze_simus_sensitivity.py` to regenerate that analysis directly from the bundled derived profiles. At a training budget of 0.5 false responses per profile, held-out 80 micrometre complete-pair counts were 20/32 and 13/32 for Angle-UPM under the arXiv and Research Square conventions, with observed mean false counts 0.375 and 0.531. Our receive-UPM implementation and Doppler power recovered no pairs at this training budget. The pooled ranking changes with the budget and convention. The results show conditional close-pair separation, with failures at larger spacings; they do not establish a universal resolution limit. The main SIMUS direction figure uses a separate independent SIMUS scene with moving targets and static clutter.
 Its fine-grid profiles support isolated-target direction and localization; the
 120-micrometre coherent pair fails the fixed separation criterion. The original
-`make_synthetic.py` example remains a legacy smoke test and is not Figure 4 data.
+`make_synthetic.py` example remains a legacy smoke test and is not used for the manuscript's SIMUS direction figure.
 
 The longer mouse comparison uses contiguous fourfold recordings, fixed block filtering and calibration, and complex lag-one sums for conventional color Doppler. Its commands and figure sources are in [REPRODUCE.md](REPRODUCE.md).
 
@@ -67,7 +67,7 @@ original 20-micrometre cells. Saved profiles and a predeclared mouse 43 ROI
 retain the original filtering, calibration and PD scoring references. Supporting
 inputs, CPU scoring/plotting commands and full reconstruction protocols are in
 [REPRODUCE.md](REPRODUCE.md). These are internal sampling diagnostics and do not
-supply an independent vessel reference. The current Figure 4 and fresh sign
+supply an independent vessel reference. The current SIMUS direction figure and fresh sign
 audit use SIMUS; the earlier in-house synthetic folders are labelled historical.
 
 The current SIMUS audit passes all 24 isolated-target sign checks, with
